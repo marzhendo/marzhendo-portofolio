@@ -3,9 +3,9 @@
     :root {
       --bg: #F2F0EB;
       --ink: #1A1A1A;
-      --ink-2: #6B6860;
-      --ink-3: #A09E99;
-      --accent: #C84B31;
+      --ink-2: #5C5952;
+      --ink-3: #78756E;
+      --accent: #B83D24;
       --border-line: rgba(26, 26, 26, 0.12);
       --serif: 'DM Serif Display', serif;
       --sans: 'DM Sans', sans-serif;
@@ -79,9 +79,10 @@
       flex-direction: column;
       justify-content: space-between;
     }
+
     .hero-eyebrow {
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 11px;
       color: var(--ink-3);
       letter-spacing: 0.1em;
       margin-bottom: 20px;
@@ -142,7 +143,29 @@
       flex-direction: column;
       justify-content: space-between;
     }
+    .terminal-window {
+      background: rgba(0, 0, 0, 0.03);
+      border-radius: 6px;
+      border: 1px solid var(--border-line);
+      overflow: hidden;
+    }
+    .terminal-header {
+      background: rgba(0, 0, 0, 0.04);
+      padding: 10px 14px;
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-line);
+    }
+    .terminal-header .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .terminal-header .close { background: #FF5F56; }
+    .terminal-header .minimize { background: #FFBD2E; }
+    .terminal-header .maximize { background: #27C93F; }
     .terminal {
+      padding: 18px 20px;
       font-family: var(--mono);
       font-size: 12px;
       color: var(--ink);
@@ -169,7 +192,7 @@
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
     .hero-loc {
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 11px;
       color: var(--ink-3);
       letter-spacing: 0.06em;
     }
@@ -188,7 +211,7 @@
     }
     .sec-label {
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 11px;
       color: var(--ink-3);
       letter-spacing: 0.1em;
     }
@@ -218,7 +241,7 @@
     .proj-table td:first-child { width: 48px; }
     .proj-num {
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 11px;
       color: var(--ink-3);
       padding-top: 4px;
     }
@@ -250,7 +273,7 @@
     }
     .proj-year {
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 11px;
       color: var(--ink-3);
       white-space: nowrap;
       text-align: right;
@@ -283,7 +306,7 @@
     .skill-col:not(:first-child) { padding-left: 24px; }
     .skill-col-title {
       font-family: var(--mono);
-      font-size: 9px;
+      font-size: 11px;
       color: var(--ink-3);
       letter-spacing: 0.1em;
       margin-bottom: 8px;
@@ -357,7 +380,7 @@
     .contact-link:hover { color: var(--accent); }
     .contact-link-label {
       font-family: var(--mono);
-      font-size: 9px;
+      font-size: 11px;
       color: var(--ink-3);
       letter-spacing: 0.1em;
       width: 80px;
@@ -377,15 +400,29 @@
     }
     .footer-copy {
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 11px;
       color: var(--ink-3);
       letter-spacing: 0.06em;
     }
 
     /* ── RESPONSIVE ── */
     @media (max-width: 768px) {
-      .nav { padding: 18px 24px; }
-      .nav-links { display: none; }
+      .nav { padding: 18px 24px; flex-wrap: wrap; }
+      .nav-logo { order: 1; }
+      .nav-links { 
+        display: flex; 
+        width: 100%; 
+        justify-content: space-between; 
+        border-top: 1px solid var(--border-line); 
+        padding-top: 16px; 
+        margin-top: 16px; 
+        order: 2; 
+      }
+      .nav-badge { 
+        order: 3; 
+        margin-top: 16px; 
+        align-self: flex-start; 
+      }
 
       #about { grid-template-columns: 1fr; }
       .hero-left { padding: 40px 24px; border-right: none; border-bottom: 1px solid var(--border-line); }
@@ -407,6 +444,15 @@
       .contact-right { padding: 0 24px; }
 
       footer { padding: 18px 24px; flex-direction: column; gap: 8px; align-items: flex-start; }
+    }
+
+    @media (max-width: 360px) {
+      .skill-list li {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {

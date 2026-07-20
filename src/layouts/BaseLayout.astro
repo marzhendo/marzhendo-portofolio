@@ -1,0 +1,25 @@
+---
+import '../styles/global.css';
+
+const { title = "Marzhendo Galang Saputra — Software Engineer", description = "Portfolio of Marzhendo Galang Saputra, a versatile software engineer based in Purwokerto, ID specializing in backend development, desktop applications, and AI engineering." } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content="Semester 4 Informatics Engineering student building production-grade software with Go, Rust, Tauri, and more." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://marzhendo.dev" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <slot name="head" />
+</head>
+<body>
+  <slot />
+</body>
+</html>

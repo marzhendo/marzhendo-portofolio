@@ -1,21 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marzhendo Galang Saputra — Software Engineer</title>
-  <meta name="description" content="Portfolio of Marzhendo Galang Saputra, a versatile software engineer based in Purwokerto, ID specializing in backend development, desktop applications, and AI engineering." />
-  <meta property="og:title" content="Marzhendo Galang Saputra — Software Engineer" />
-  <meta property="og:description" content="Semester 4 Informatics Engineering student building production-grade software with Go, Rust, Tauri, and more." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://marzhendo.dev" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { projects } from '../data/projects';
+---
+<BaseLayout>
   <!-- NAV -->
   <nav class="nav">
     <a href="#" class="nav-logo">MARZHENDO.DEV</a>
@@ -37,19 +24,26 @@
         <p class="hero-sub">Purwokerto, ID · Semester IV</p>
       </div>
       <div class="hero-ctas">
-        <a href="src/cv.pdf" class="btn-primary" target="_blank" rel="noopener">Download CV</a>
+        <a href="/src/cv.pdf" class="btn-primary" target="_blank" rel="noopener">Download CV</a>
         <a href="#projects" class="btn-ghost">See projects</a>
       </div>
     </div>
     <div class="hero-right">
-      <div class="terminal">
-        <div>
-          <span class="prompt">$</span><span id="t-line"></span><span class="cursor" id="t-cursor"></span>
+      <div class="terminal-window">
+        <div class="terminal-header">
+          <span class="dot close"></span>
+          <span class="dot minimize"></span>
+          <span class="dot maximize"></span>
         </div>
-        <div class="sub" id="t-sub">
-          <div>&gt; backend in <span>Go</span> &amp; <span>Python</span></div>
-          <div>&gt; desktop apps with <span>Rust</span> + <span>Tauri</span></div>
-          <div>&gt; building toward fullstack + AI engineering</div>
+        <div class="terminal">
+          <div>
+            <span class="prompt">$</span><span id="t-line"></span><span class="cursor" id="t-cursor"></span>
+          </div>
+          <div class="sub" id="t-sub">
+            <div>&gt; backend in <span>Go</span> &amp; <span>Python</span></div>
+            <div>&gt; desktop apps with <span>Rust</span> + <span>Tauri</span></div>
+            <div>&gt; building toward fullstack + AI engineering</div>
+          </div>
         </div>
       </div>
       <p class="hero-loc">ID · UTC+7 · Available remote &amp; on-site</p>
@@ -63,68 +57,23 @@
       <h2 class="sec-title">Things I've built.</h2>
     </div>
     <table class="proj-table">
-      <tr onclick="window.open('https://github.com/marzhendo/PurePress', '_blank')">
-        <td><p class="proj-num">01</p></td>
-        <td>
-          <p class="proj-name">PurePress</p>
-          <p class="proj-desc">High-performance, 100% offline desktop application for image and PDF compression. Fast, local, and privacy-first.</p>
-          <div class="proj-tags">
-            <span class="tag">Go</span>
-            <span class="tag">Wails v2</span>
-            <span class="tag">React</span>
-            <span class="tag">Ghostscript</span>
-          </div>
-        </td>
-        <td class="proj-year">2024</td>
-        <td class="proj-arr">→</td>
-      </tr>
-      <tr onclick="window.open('https://github.com/marzhendo/VaultKey', '_blank')">
-        <td><p class="proj-num">02</p></td>
-        <td>
-          <p class="proj-name">VaultKey</p>
-          <p class="proj-desc">Zero-knowledge local password manager. Credentials stay on your machine, encrypted with AES-256-GCM and Argon2id. No cloud, no compromise.</p>
-          <div class="proj-tags">
-            <span class="tag">Tauri</span>
-            <span class="tag">Rust</span>
-            <span class="tag">React</span>
-            <span class="tag">SQLite</span>
-          </div>
-        </td>
-        <td class="proj-year">2024</td>
-        <td class="proj-arr">→</td>
-      </tr>
-      <tr onclick="window.open('https://github.com/marzhendo/HMIF-ERP', '_blank')">
-        <td><p class="proj-num">03</p></td>
-        <td>
-          <p class="proj-name">HMIF ERP</p>
-          <p class="proj-desc">Internal ERP system for a student organization — covering member management, financial tracking, inventory, and event pipelines.</p>
-          <div class="proj-tags">
-            <span class="tag">Laravel 11</span>
-            <span class="tag">Blade</span>
-            <span class="tag">Tailwind</span>
-            <span class="tag">MySQL</span>
-            <span class="tag">Spatie</span>
-          </div>
-        </td>
-        <td class="proj-year">2025</td>
-        <td class="proj-arr">→</td>
-      </tr>
-      <tr onclick="window.open('https://github.com/marzhendo/neon-stakes', '_blank')">
-        <td><p class="proj-num">04</p></td>
-        <td>
-          <p class="proj-name">Neon Stakes</p>
-          <p class="proj-desc">Transactional betting simulator researching concurrent transaction safety, weighted RNG algorithms, and dark patterns in UI/UX.</p>
-          <div class="proj-tags">
-            <span class="tag">Next.js</span>
-            <span class="tag">Go</span>
-            <span class="tag">PostgreSQL</span>
-            <span class="tag">Supabase</span>
-            <span class="tag">Framer Motion</span>
-          </div>
-        </td>
-        <td class="proj-year">2024</td>
-        <td class="proj-arr">→</td>
-      </tr>
+      {projects.map((project, index) => (
+        <tr tabindex="0" role="link" aria-label={`Open project ${project.title}`} onclick={`window.location.href='/projects/${project.slug}'`} onkeydown={`if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.location.href='/projects/${project.slug}'; }`}>
+          <td><p class="proj-num">{(index + 1).toString().padStart(2, '0')}</p></td>
+          <td>
+            <p class="proj-name">{project.title}</p>
+            <p class="proj-desc">{project.description}</p>
+            <div class="proj-tags">
+              {project.stack.map(tag => (
+                <span class="tag">{tag}</span>
+              ))}
+              <a href={project.repoUrl} target="_blank" rel="noopener" class="tag" style="border-color: var(--ink-3); color: var(--ink-3); text-decoration: none;" onclick="event.stopPropagation()">Source ↗</a>
+            </div>
+          </td>
+          <td class="proj-year">{project.year}</td>
+          <td class="proj-arr">→</td>
+        </tr>
+      ))}
     </table>
   </section>
 
@@ -218,6 +167,5 @@
     <span class="footer-copy">DESIGNED &amp; BUILT WITH PRECISION</span>
   </footer>
 
-  <script src="main.js" defer></script>
-</body>
-</html>
+  <script is:inline src="/main.js" defer></script>
+</BaseLayout>
