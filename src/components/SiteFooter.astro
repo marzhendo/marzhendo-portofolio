@@ -1,0 +1,103 @@
+---
+import type { Profile } from '../lib/types';
+
+interface Props {
+  profile: Profile;
+  isSubpage?: boolean;
+}
+
+const { profile, isSubpage = false } = Astro.props;
+const prefix = isSubpage ? '/' : '';
+---
+<footer class="site-footer dot-grid-dark">
+  <div class="footer-top-accent" aria-hidden="true">
+    <span class="fta-yellow"></span>
+    <span class="fta-line"></span>
+  </div>
+
+  <div class="wrap">
+    <div class="footer-grid">
+      <!-- Column 1: Identity -->
+      <div class="footer-col-brand">
+        <a href="/" class="footer-brand-row" aria-label={`${profile.codename} home`}>
+          <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect width="64" height="64" fill="#13161C"/>
+            <rect x="2" y="2" width="60" height="60" stroke="#F5F6F7" stroke-opacity="0.18" stroke-width="2"/>
+            <polygon points="46,0 64,0 64,18" fill="#FFE600"/>
+            <path d="M13 50V16H21.5L32 32.5L42.5 16H51V50H43V29.2L32 45.8L21 29.2V50H13Z" fill="#F5F6F7"/>
+            <rect x="13" y="53" width="12" height="3" fill="#FFE600"/>
+          </svg>
+          <span class="footer-codename">{profile.codename}</span>
+        </a>
+        <p class="footer-tagline">
+          {profile.headline} Based in {profile.location} ({profile.timezone}).
+        </p>
+        <span class="footer-status">
+          <span class="footer-status-dot" aria-hidden="true"></span>
+          {profile.status_badge}
+        </span>
+      </div>
+
+      <!-- Column 2: Directory -->
+      <div class="footer-col">
+        <p class="footer-col-label">01 // DIRECTORY</p>
+        <ul class="footer-link-list">
+          <li><a href={`${prefix}#about`}><span class="tabular">01</span> About</a></li>
+          <li><a href={`${prefix}#projects`}><span class="tabular">02</span> Selected Projects</a></li>
+          <li><a href={`${prefix}#experience`}><span class="tabular">03</span> Experience</a></li>
+          <li><a href={`${prefix}#stack`}><span class="tabular">04</span> Tech Stack</a></li>
+          <li><a href={`${prefix}#contact`}><span class="tabular">05</span> Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 3: External & Actions -->
+      <div class="footer-col">
+        <p class="footer-col-label">02 // CHANNELS</p>
+        <ul class="footer-link-list">
+          <li><a href={profile.github_url} target="_blank" rel="noopener">GitHub &#8599;</a></li>
+          <li><a href={profile.linkedin_url} target="_blank" rel="noopener">LinkedIn &#8599;</a></li>
+          <li><a href={`mailto:${profile.email}`}>Email &#8599;</a></li>
+          <li><a href={profile.cv_url} target="_blank" rel="noopener">Resume / CV (PDF) &#8599;</a></li>
+        </ul>
+        <button type="button" class="footer-top-btn" id="back-to-top">
+          BACK TO TOP &uarr;
+        </button>
+      </div>
+    </div>
+
+    <!-- Endfield Architectural Wordmark Band -->
+    <div class="footer-statement" aria-hidden="true">
+      <span class="footer-wordmark">MARZHENDO</span>
+      <span class="footer-wordmark-idx tabular">// 01</span>
+    </div>
+
+    <!-- Bottom Utility Bar -->
+    <div class="footer-bottom">
+      <span>&copy; 2026 {profile.codename} &middot; MARZHENDO.MY.ID</span>
+      <span class="footer-clock tabular" id="wib-clock">WIB // --:--:--</span>
+      <a href="/admin" class="footer-admin-link">ADMIN // CMS</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('back-to-top')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  const clockEl = document.getElementById('wib-clock');
+  if (clockEl) {
+    const fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+    const tick = () => {
+      clockEl.textContent = `WIB // ${fmt.format(new Date())}`;
+    };
+    tick();
+    window.setInterval(tick, 1000);
+  }
+</script>

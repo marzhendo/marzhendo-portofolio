@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import TalosHeroCanvas from '../components/TalosHeroCanvas.astro';
 import { getPortfolioData, groupSkillsByCategory } from '../lib/cms';
 
@@ -303,12 +304,7 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <span>&copy; 2026 {profile.codename} // {profile.location.toUpperCase()}</span>
-      <a href="/admin" class="footer-admin-link">ADMIN // CMS</a>
-    </div>
-  </footer>
+  <SiteFooter profile={profile} />
 </BaseLayout>
 
 <script>
