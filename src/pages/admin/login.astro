@@ -11,13 +11,13 @@ if (session) {
 const configured = isSupabaseConfigured();
 ---
 
-<BaseLayout title="Admin Login — MARZHENDO.DEV" theme="admin">
+<BaseLayout title="Admin Login — MARZHENDO // 01" theme="admin">
   <main id="main-content" class="login-wrap dot-grid-dark">
     <div class="login-box">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--dark-line);">
         <span class="admin-brand">
           <span class="admin-brand-tag">CMS</span>
-          MARZHENDO.DEV
+          MARZHENDO // 01
         </span>
         <a href="/" style="font-family: var(--mono); font-size: 11px; color: var(--dark-ink-3); text-decoration: none;">
           &larr; PORTFOLIO
@@ -42,7 +42,7 @@ const configured = isSupabaseConfigured();
         </div>
       )}
 
-      <form id="login-form" novalidate>
+      <form id="login-form" class="t-input-wrap" novalidate>
         <div style="display: flex; flex-direction: column; gap: 14px;">
           <div class="form-field">
             <label for="email" class="form-label">Admin Email</label>
@@ -50,7 +50,7 @@ const configured = isSupabaseConfigured();
               id="email"
               name="email"
               type="email"
-              class="form-input"
+              class="form-input t-input"
               required
               autocomplete="email"
               autocapitalize="none"
@@ -65,7 +65,7 @@ const configured = isSupabaseConfigured();
               id="password"
               name="password"
               type="password"
-              class="form-input"
+              class="form-input t-input"
               required
               autocomplete="current-password"
               enterkeyhint="go"
@@ -74,7 +74,7 @@ const configured = isSupabaseConfigured();
           </div>
         </div>
 
-        <p id="login-error" role="alert" style="margin-top: 12px; font-family: var(--mono); font-size: 12px; color: #FCA5A5; min-height: 18px;"></p>
+        <p id="login-error" class="t-error-msg" role="alert" style="margin-top: 12px; font-family: var(--mono); font-size: 12px; color: #FCA5A5; min-height: 18px;"></p>
 
         <div class="form-actions" style="margin-top: 16px;">
           <button type="submit" id="login-submit" class="btn-signal" style="width: 100%;" disabled={!configured}>
@@ -90,6 +90,34 @@ const configured = isSupabaseConfigured();
   const form = document.getElementById('login-form') as HTMLFormElement | null;
   const errorEl = document.getElementById('login-error');
   const submitBtn = document.getElementById('login-submit') as HTMLButtonElement | null;
+  const inputs = form ? Array.from(form.querySelectorAll<HTMLInputElement>('.t-input')) : [];
+  let revertTimer: number | undefined;
+
+  function triggerShakeError(message: string) {
+    if (!form) return;
+    if (errorEl) errorEl.textContent = message;
+    form.classList.add('is-error');
+    inputs.forEach((el) => {
+      el.classList.add('is-error');
+      el.classList.remove('is-shaking');
+      void el.offsetWidth;
+      el.classList.add('is-shaking');
+      window.setTimeout(() => el.classList.remove('is-shaking'), 300);
+    });
+    window.clearTimeout(revertTimer);
+    revertTimer = window.setTimeout(() => {
+      form.classList.remove('is-error');
+      inputs.forEach((el) => el.classList.remove('is-error'));
+    }, 3500);
+  }
+
+  inputs.forEach((el) => {
+    el.addEventListener('input', () => {
+      window.clearTimeout(revertTimer);
+      form?.classList.remove('is-error');
+      inputs.forEach((i) => i.classList.remove('is-error'));
+    });
+  });
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -99,7 +127,6 @@ const configured = isSupabaseConfigured();
     const email = String(formData.get('email') || '').trim();
     const password = String(formData.get('password') || '');
 
-    if (errorEl) errorEl.textContent = '';
     submitBtn.disabled = true;
     submitBtn.textContent = 'AUTHENTICATING...';
 
@@ -111,14 +138,14 @@ const configured = isSupabaseConfigured();
       });
       const json = await res.json();
       if (!res.ok) {
-        if (errorEl) errorEl.textContent = json.error || 'Authentication failed.';
+        triggerShakeError(json.error || 'Invalid credentials.');
         submitBtn.disabled = false;
         submitBtn.textContent = 'SIGN IN TO TERMINAL →';
         return;
       }
       window.location.href = '/admin';
     } catch {
-      if (errorEl) errorEl.textContent = 'Network error. Please try again.';
+      triggerShakeError('Network error. Please try again.');
       submitBtn.disabled = false;
       submitBtn.textContent = 'SIGN IN TO TERMINAL →';
     }

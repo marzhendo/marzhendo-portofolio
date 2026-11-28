@@ -208,11 +208,11 @@ p {
 }
 
 .nav-brand-mark {
-  width: 10px;
-  height: 10px;
-  background: var(--signal);
-  border: 1px solid var(--ink);
-  display: inline-block;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 

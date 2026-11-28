@@ -37,6 +37,10 @@ export async function getPortfolioData(): Promise<PortfolioData> {
     const rawProfile: Profile = profileRes.data ? { ...seedProfile, ...profileRes.data } : seedProfile;
     const profile: Profile = {
       ...rawProfile,
+      codename:
+        !rawProfile.codename || rawProfile.codename === 'MARZHENDO.DEV'
+          ? 'MARZHENDO // 01'
+          : rawProfile.codename,
       photo_url:
         !rawProfile.photo_url || rawProfile.photo_url === '/src/photo.jpg'
           ? '/src/marzhendo-cutout.png'

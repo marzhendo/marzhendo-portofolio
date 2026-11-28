@@ -7,7 +7,7 @@
 create table if not exists public.profile (
   id int primary key default 1 check (id = 1),
   full_name text not null,
-  codename text not null default 'MARZHENDO.DEV',
+  codename text not null default 'MARZHENDO // 01',
   eyebrow text not null default '',
   headline text not null default '',
   bio text not null default '',
@@ -135,7 +135,7 @@ insert into public.profile (
 ) values (
   1,
   'Marzhendo Galang Saputra',
-  'MARZHENDO.DEV',
+  'MARZHENDO // 01',
   'INFORMATICS ENGINEERING // TELKOM UNIVERSITY PURWOKERTO',
   'Backend systems, local-first desktop software, and applied AI.',
   'Fourth-semester Informatics Engineering student in Purwokerto. I build production APIs in Go and Python, offline desktop tools in Rust and Wails, and internal web systems used by student organizations and local businesses.',

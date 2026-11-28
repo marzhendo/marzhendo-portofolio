@@ -3,7 +3,7 @@ import type { Profile, Project, Organization, SkillItem } from './types';
 export const seedProfile: Profile = {
   id: 1,
   full_name: 'Marzhendo Galang Saputra',
-  codename: 'MARZHENDO.DEV',
+  codename: 'MARZHENDO // 01',
   eyebrow: 'INFORMATICS ENGINEERING // TELKOM UNIVERSITY PURWOKERTO',
   headline: 'Backend systems, local-first desktop software, and applied AI.',
   bio: 'Fourth-semester Informatics Engineering student in Purwokerto. I build production APIs in Go and Python, offline desktop tools in Rust and Wails, and internal web systems used by student organizations and local businesses.',

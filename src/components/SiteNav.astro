@@ -11,7 +11,14 @@ const prefix = isSubpage ? '/' : '';
 <header class="site-header">
   <div class="wrap nav-inner">
     <a href="/" class="nav-brand" aria-label={`${codename} home`}>
-      <span class="nav-brand-mark" aria-hidden="true"></span>
+      <span class="nav-brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+          <rect width="64" height="64" fill="#0B0D10"/>
+          <polygon points="46,0 64,0 64,18" fill="#FFE600"/>
+          <path d="M13 50V16H21.5L32 32.5L42.5 16H51V50H43V29.2L32 45.8L21 29.2V50H13Z" fill="#F5F6F7"/>
+          <rect x="13" y="53" width="12" height="3" fill="#FFE600"/>
+        </svg>
+      </span>
       <span class="nav-brand-text">{codename}</span>
     </a>
 

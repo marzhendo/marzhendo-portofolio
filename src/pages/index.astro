@@ -22,21 +22,29 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
     <section id="about" class="hero-section dot-grid">
       <TalosHeroCanvas />
       <div class="wrap hero-grid">
-        <div>
-          <div class="hero-eyebrow-row">
+        <div class="t-stagger is-shown" id="hero-stagger">
+          <div class="hero-eyebrow-row t-stagger-line t-stagger-line--1">
             <span class="eyebrow-tag">{profile.eyebrow}</span>
           </div>
 
-          <h1 class="hero-title">
+          <h1 class="hero-title t-stagger-line t-stagger-line--2">
             {profile.full_name.split(' ').slice(0, 2).join(' ')}<br />
             <span class="accent-underline">{profile.full_name.split(' ').slice(2).join(' ') || 'Engineer.'}</span>
           </h1>
 
-          <p class="hero-lead">{profile.headline}</p>
-          <p class="hero-bio">{profile.bio}</p>
+          <p class="hero-lead t-stagger-line t-stagger-line--3">{profile.headline}</p>
+          <p class="hero-bio t-stagger-line t-stagger-line--4">{profile.bio}</p>
 
           <div class="hero-actions">
-            <a href="#projects" class="btn-signal">Inspect Projects &rarr;</a>
+            <a href="#projects" class="btn-signal t-learn">
+              Inspect Projects
+              <span class="t-learn-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+                  <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
+                  <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
+                </svg>
+              </span>
+            </a>
             <a href={profile.cv_url} class="btn-outline" target="_blank" rel="noopener">Download CV (PDF)</a>
           </div>
 
@@ -100,11 +108,12 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
         </div>
 
         {categories.length > 2 && (
-          <div class="project-filters" role="tablist" aria-label="Filter projects by category">
+          <div class="t-tabs" id="project-tabs" role="tablist" aria-label="Filter projects by category">
+            <span class="t-tabs-pill" aria-hidden="true"></span>
             {categories.map((cat, idx) => (
               <button
                 type="button"
-                class={`filter-tab ${idx === 0 ? 'is-active' : ''}`}
+                class="t-tab"
                 data-filter={cat}
                 role="tab"
                 aria-selected={idx === 0 ? 'true' : 'false'}
@@ -160,8 +169,14 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
                   </div>
 
                   <div class="project-card-foot">
-                    <a href={`/projects/${project.slug}`} class="project-link-primary">
-                      OPEN CASE &rarr;
+                    <a href={`/projects/${project.slug}`} class="project-link-primary t-learn">
+                      OPEN CASE
+                      <span class="t-learn-chevron" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+                          <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
+                          <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
+                        </svg>
+                      </span>
                     </a>
                     {project.repo_url && (
                       <a href={project.repo_url} target="_blank" rel="noopener" class="project-link-secondary">
@@ -297,21 +312,56 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
 </BaseLayout>
 
 <script>
-  const filterTabs = document.querySelectorAll<HTMLButtonElement>('.filter-tab');
+  // 18-texts-reveal: 1x staggered Hero entrance on initial load
+  const heroStagger = document.getElementById('hero-stagger');
+  if (heroStagger && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    heroStagger.classList.remove('is-shown');
+    void heroStagger.offsetHeight;
+    requestAnimationFrame(() => heroStagger.classList.add('is-shown'));
+  }
+
+  // 16-tabs-sliding: sliding Signal Yellow pill for project category tabs
+  const tabBar = document.getElementById('project-tabs');
+  const pill = tabBar?.querySelector<HTMLElement>('.t-tabs-pill');
+  const filterTabs = tabBar ? Array.from(tabBar.querySelectorAll<HTMLButtonElement>('.t-tab')) : [];
   const cards = document.querySelectorAll<HTMLElement>('.project-card');
+
+  function movePill(tab: HTMLButtonElement | undefined, animate: boolean) {
+    if (!pill || !tab) return;
+    if (!animate) {
+      const prev = pill.style.transition;
+      pill.style.transition = 'none';
+      pill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+      pill.style.width = `${tab.offsetWidth}px`;
+      pill.style.height = `${tab.offsetHeight}px`;
+      void pill.offsetWidth;
+      pill.style.transition = prev;
+    } else {
+      pill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+      pill.style.width = `${tab.offsetWidth}px`;
+      pill.style.height = `${tab.offsetHeight}px`;
+    }
+  }
+
+  const getActiveTab = () =>
+    filterTabs.find((t) => t.getAttribute('aria-selected') === 'true') || filterTabs[0];
 
   filterTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       const selected = tab.dataset.filter || 'ALL';
       filterTabs.forEach((t) => {
-        const active = t === tab;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
+        t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
       });
+      movePill(tab, true);
       cards.forEach((card) => {
         const match = selected === 'ALL' || card.dataset.category === selected;
         card.style.display = match ? '' : 'none';
       });
     });
   });
+
+  if (tabBar && filterTabs.length > 0) {
+    requestAnimationFrame(() => movePill(getActiveTab(), false));
+    window.addEventListener('resize', () => movePill(getActiveTab(), false));
+  }
 </script>

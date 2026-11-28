@@ -13,12 +13,12 @@ const data = await getPortfolioData();
 const { profile, projects, organizations, skills, source } = data;
 ---
 
-<BaseLayout title="Admin CMS — MARZHENDO.DEV" theme="admin">
+<BaseLayout title="Admin CMS — MARZHENDO // 01" theme="admin">
   <div class="admin-shell">
     <header class="admin-topbar">
       <a href="/admin" class="admin-brand">
         <span class="admin-brand-tag">CMS</span>
-        <span>MARZHENDO.DEV // TERMINAL</span>
+        <span>MARZHENDO // 01</span>
       </a>
 
       <div class="admin-topbar-actions">
@@ -387,7 +387,7 @@ const { profile, projects, organizations, skills, source } = data;
     </main>
   </div>
 
-  <div id="toast" class="toast-bar" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast-bar t-toast" role="status" aria-live="polite"></div>
 </BaseLayout>
 
 <script>
@@ -398,9 +398,9 @@ const { profile, projects, organizations, skills, source } = data;
     if (!toastEl) return;
     toastEl.textContent = msg;
     toastEl.classList.toggle('is-error', isError);
-    toastEl.classList.add('is-visible');
+    toastEl.classList.add('is-open');
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toastEl.classList.remove('is-visible'), 3200);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove('is-open'), 3200);
   }
 
   // Tabs
