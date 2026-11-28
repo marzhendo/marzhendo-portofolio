@@ -1,0 +1,210 @@
+---
+// Talos-II Point-Cloud Topography + Tactical Calibration Rings (Three.js)
+// Lightweight, procedural, zero external .glb assets, IntersectionObserver-paused.
+---
+<div class="talos-canvas-wrap" aria-hidden="true">
+  <canvas id="talos-hero-canvas"></canvas>
+</div>
+
+<script>
+  import * as THREE from 'three';
+
+  const canvas = document.getElementById('talos-hero-canvas') as HTMLCanvasElement | null;
+  const host = canvas?.parentElement;
+
+  if (canvas && host) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    let renderer: THREE.WebGLRenderer | null = null;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      renderer = null;
+    }
+
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(0x000000, 0);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+      camera.position.set(0, 3.6, 10.5);
+      camera.lookAt(0, -0.4, 0);
+
+      // 1. Talos-II Displaced Topography (Point-Cloud + Wireframe)
+      const segX = 46;
+      const segZ = 30;
+      const planeGeo = new THREE.PlaneGeometry(22, 14, segX, segZ);
+      planeGeo.rotateX(-Math.PI / 2);
+
+      const posAttr = planeGeo.attributes.position;
+      const baseCoords = new Float32Array(posAttr.count * 2);
+      for (let i = 0; i < posAttr.count; i++) {
+        baseCoords[i * 2] = posAttr.getX(i);
+        baseCoords[i * 2 + 1] = posAttr.getZ(i);
+      }
+
+      const updateTerrain = (t: number) => {
+        for (let i = 0; i < posAttr.count; i++) {
+          const x = baseCoords[i * 2];
+          const z = baseCoords[i * 2 + 1];
+          const ridge =
+            Math.sin(x * 0.38 + t * 0.45) * 0.42 +
+            Math.cos(z * 0.45 - t * 0.3) * 0.34 +
+            Math.sin((x + z) * 0.25 + t * 0.2) * 0.22;
+          // Subtle falloff near center-left where headline text sits
+          const mask = THREE.MathUtils.clamp((x + 6) / 14, 0.2, 1.0);
+          posAttr.setY(i, ridge * mask - 2.35);
+        }
+        posAttr.needsUpdate = true;
+      };
+
+      updateTerrain(0);
+
+      const pointsMat = new THREE.PointsMaterial({
+        color: 0x0e1014,
+        size: 0.05,
+        transparent: true,
+        opacity: 0.3,
+        sizeAttenuation: true,
+      });
+      const terrainPoints = new THREE.Points(planeGeo, pointsMat);
+      scene.add(terrainPoints);
+
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x0e1014,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.05,
+      });
+      const terrainWire = new THREE.Mesh(planeGeo, wireMat);
+      scene.add(terrainWire);
+
+      // 2. Endfield Tactical Calibration Rings (anchored behind Operator Dossier)
+      const ringGroup = new THREE.Group();
+      ringGroup.position.set(2.9, 0.55, -2.2);
+      ringGroup.rotation.x = 0.24;
+      ringGroup.rotation.y = -0.28;
+      scene.add(ringGroup);
+
+      const buildRing = (radius: number, segments: number, color: number, opacity: number, arc = Math.PI * 2) => {
+        const pts: THREE.Vector3[] = [];
+        for (let i = 0; i <= segments; i++) {
+          const a = (i / segments) * arc;
+          pts.push(new THREE.Vector3(Math.cos(a) * radius, Math.sin(a) * radius, 0));
+        }
+        const g = new THREE.BufferGeometry().setFromPoints(pts);
+        const m = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+        return new THREE.Line(g, m);
+      };
+
+      const outerRing = buildRing(2.95, 96, 0x0e1014, 0.2);
+      const midRing = buildRing(2.25, 72, 0x0e1014, 0.12);
+      const signalArc = buildRing(2.6, 48, 0xd4be00, 0.85, Math.PI * 0.55);
+      const innerArc = buildRing(1.65, 36, 0x0e1014, 0.28, Math.PI * 0.8);
+
+      // Crosshair calibration ticks around outer ring
+      const tickPts: THREE.Vector3[] = [];
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const r1 = i % 4 === 0 ? 2.75 : 2.86;
+        const r2 = 3.06;
+        tickPts.push(new THREE.Vector3(Math.cos(a) * r1, Math.sin(a) * r1, 0));
+        tickPts.push(new THREE.Vector3(Math.cos(a) * r2, Math.sin(a) * r2, 0));
+      }
+      const tickGeo = new THREE.BufferGeometry().setFromPoints(tickPts);
+      const tickLines = new THREE.LineSegments(
+        tickGeo,
+        new THREE.LineBasicMaterial({ color: 0x0e1014, transparent: true, opacity: 0.28 })
+      );
+
+      ringGroup.add(outerRing, midRing, signalArc, innerArc, tickLines);
+
+      // Resize handling
+      const syncSize = () => {
+        if (!renderer) return;
+        const w = host.clientWidth || window.innerWidth;
+        const h = host.clientHeight || 600;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+        // On narrow mobile screens, center rings subtly behind content
+        ringGroup.position.x = w < 960 ? 0.0 : 2.9;
+        ringGroup.position.y = w < 960 ? -0.6 : 0.55;
+      };
+
+      syncSize();
+      const ro = new ResizeObserver(syncSize);
+      ro.observe(host);
+
+      // Smooth damped mouse parallax (desktop fine pointer only)
+      let targetX = 0;
+      let targetY = 0;
+      let curX = 0;
+      let curY = 0;
+
+      if (finePointer && !prefersReducedMotion) {
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            targetX = (e.clientX / window.innerWidth - 0.5) * 0.7;
+            targetY = (e.clientY / window.innerHeight - 0.5) * 0.45;
+          },
+          { passive: true }
+        );
+      }
+
+      // Visibility pause via IntersectionObserver (0 GPU cost off-screen)
+      let isVisible = true;
+      let rafId = 0;
+      const clock = new THREE.Clock();
+
+      const renderFrame = () => {
+        if (!renderer) return;
+        const t = clock.getElapsedTime();
+        updateTerrain(t);
+
+        curX += (targetX - curX) * 0.05;
+        curY += (targetY - curY) * 0.05;
+        camera.position.x = curX;
+        camera.position.y = 3.6 - curY;
+        camera.lookAt(0, -0.4, 0);
+
+        signalArc.rotation.z = t * 0.22;
+        innerArc.rotation.z = -t * 0.14;
+        tickLines.rotation.z = t * 0.04;
+
+        renderer.render(scene, camera);
+        if (isVisible) {
+          rafId = requestAnimationFrame(renderFrame);
+        }
+      };
+
+      if (prefersReducedMotion) {
+        renderer.render(scene, camera);
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            isVisible = entries[0]?.isIntersecting ?? false;
+            if (isVisible) {
+              clock.start();
+              cancelAnimationFrame(rafId);
+              rafId = requestAnimationFrame(renderFrame);
+            } else {
+              cancelAnimationFrame(rafId);
+            }
+          },
+          { threshold: 0.01 }
+        );
+        io.observe(host);
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    }
+  }
+</script>

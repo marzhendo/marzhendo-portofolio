@@ -1,212 +1,164 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { projects } from '../../data/projects';
-import type { Project } from '../../data/projects';
+import SiteNav from '../../components/SiteNav.astro';
+import { getProjectBySlug } from '../../lib/cms';
 
-export async function getStaticPaths() {
-  return projects.map(project => ({
-    params: { slug: project.slug },
-    props: { project },
-  }));
+const { slug } = Astro.params;
+const { project, profile } = await getProjectBySlug(slug || '');
+
+if (!project) {
+  return Astro.redirect('/#projects');
 }
-
-interface Props {
-  project: Project;
-}
-
-const { project } = Astro.props;
 ---
 
-<BaseLayout title={`${project.title} — Marzhendo Galang Saputra`}>
-  <nav class="nav">
-    <a href="/" class="nav-logo">MARZHENDO.DEV</a>
-    <ul class="nav-links">
-      <li><a href="/#about">About</a></li>
-      <li><a href="/#projects">Projects</a></li>
-      <li><a href="/#skills">Skills</a></li>
-      <li><a href="/#contact">Contact</a></li>
-    </ul>
-    <span class="nav-badge">OPEN TO WORK</span>
-  </nav>
+<BaseLayout title={`${project.title} — ${profile.full_name}`} description={project.description}>
+  <SiteNav codename={profile.codename} statusBadge={profile.status_badge} isSubpage={true} />
 
-  <section class="section" style="padding-top: 56px; padding-bottom: 56px;">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 24px;">
-      <div>
-        <p class="sec-label" style="margin-bottom: 12px;">{project.year}</p>
-        <h1 class="hero-name" style="font-size: clamp(40px, 6vw, 56px); margin-bottom: 16px;">{project.title}</h1>
-        <p class="proj-desc" style="font-size: 16px; max-width: 600px;">{project.description}</p>
-        
-        <div class="proj-tags" style="margin-top: 24px;">
-          {project.stack.map(tag => (
-            <span class="tag">{tag}</span>
-          ))}
-        </div>
-      </div>
-      
-      <div style="flex-shrink: 0;">
-        <a href={project.repoUrl} class="btn-ghost" target="_blank" rel="noopener">View Source</a>
-      </div>
-    </div>
-  </section>
+  <main id="main-content">
+    <section class="detail-hero dot-grid">
+      <div class="wrap">
+        <a href="/#projects" class="back-link">&larr; BACK TO PROJECTS</a>
 
-  <section class="section" style="padding-top: 48px; padding-bottom: 80px; border-bottom: none;">
-    {project.demoType === 'live-embed' ? (
-      <div class="terminal-window" style="background: var(--bg); padding: 0;">
-        <div class="terminal-header" style="justify-content: space-between; padding: 12px 16px;">
-          <div style="display: flex; gap: 6px; align-items: center;">
-             <span class="sec-label" style="margin: 0; letter-spacing: 0.05em;">LIVE DEMO</span>
+        <div class="detail-header-grid">
+          <div style="max-width: 720px;">
+            <p class="sec-kicker tabular">{project.year} // {project.category}</p>
+            <h1 class="hero-title" style="font-size: clamp(36px, 5vw, 60px); margin-bottom: 16px;">
+              {project.title}
+            </h1>
+            <p class="hero-bio" style="margin-bottom: 20px; max-width: 640px;">{project.description}</p>
+
+            <div class="stack-row" style="margin-bottom: 0;">
+              {project.stack.map((tag) => (
+                <span class="eyebrow-tag">{tag}</span>
+              ))}
+            </div>
           </div>
-          <a href={project.demoUrl} target="_blank" rel="noopener" style="font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-decoration: none;">Open in new tab ↗</a>
-        </div>
-        <div style="width: 100%; height: 70vh; min-height: 500px; background: #fff; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; overflow: hidden;">
-          <iframe 
-            src={project.demoUrl} 
-            title={`Live demo of ${project.title}`}
-            style="width: 100%; height: 100%; border: none;"
-            loading="lazy"
-          ></iframe>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            {project.demo_url && (
+              <a href={project.demo_url} target="_blank" rel="noopener" class="btn-signal">
+                Open Live App &#8599;
+              </a>
+            )}
+            {project.repo_url && (
+              <a href={project.repo_url} target="_blank" rel="noopener" class="btn-outline">
+                View Source &#8599;
+              </a>
+            )}
+          </div>
         </div>
       </div>
-    ) : (
-      <div>
-        <p class="sec-label" style="margin-bottom: 24px; text-align: center;">Desktop Application — Screenshots</p>
-        
-        {project.screenshots && project.screenshots.length > 0 ? (
-          <project-gallery style="display: block; max-width: 900px; margin: 0 auto;">
-            <div class="terminal-window" style="background: var(--bg); padding: 0; margin-bottom: 16px;">
-              <div class="terminal-header" style="padding: 12px 16px; display: flex; gap: 6px;">
-                 <div style="width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--border-line);"></div>
-                 <div style="width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--border-line);"></div>
-                 <div style="width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--border-line);"></div>
-              </div>
-              <div class="gallery-preview-container" style="width: 100%; height: clamp(260px, 60vh, 550px); padding: 12px; box-sizing: border-box; background: #e8e6e1; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; overflow: hidden; position: relative; border-top: 1px solid var(--border-line);">
-                <button class="gallery-prev-overlay" aria-label="Previous image" style="position: absolute; top: 50%; left: 16px; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.4); color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s, background 0.2s; z-index: 10;">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                </button>
-                <img id="gallery-main-img" src={project.screenshots[0]} alt={`Screenshot of ${project.title}`} style="width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 4px;" />
-                <button class="gallery-next-overlay" aria-label="Next image" style="position: absolute; top: 50%; right: 16px; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.4); color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s, background 0.2s; z-index: 10;">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                </button>
-              </div>
+    </section>
+
+    <section class="section-band band-dark">
+      <div class="wrap">
+        {project.demo_type === 'live-embed' && project.demo_url ? (
+          <div class="gallery-stage">
+            <div class="gallery-topbar">
+              <span>LIVE DEPLOYMENT // INTERACTIVE PREVIEW</span>
+              <a href={project.demo_url} target="_blank" rel="noopener" style="color: var(--signal); text-decoration: none;">
+                OPEN IN NEW TAB &#8599;
+              </a>
+            </div>
+            <div style="width: 100%; height: 72vh; min-height: 480px; background: #FFFFFF;">
+              <iframe
+                src={project.demo_url}
+                title={`Live demo of ${project.title}`}
+                style="width: 100%; height: 100%; border: none;"
+                loading="lazy"
+              ></iframe>
+            </div>
+          </div>
+        ) : project.screenshots && project.screenshots.length > 0 ? (
+          <div class="gallery-stage" id="project-gallery">
+            <div class="gallery-topbar">
+              <span>INTERFACE ARCHIVE // {project.title.toUpperCase()}</span>
+              <span id="gallery-counter" class="tabular">1 / {project.screenshots.length}</span>
             </div>
 
-            <div class="gallery-thumbnails" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; margin-bottom: 16px; justify-content: flex-start;">
-              {project.screenshots.map((src, index) => (
-                <button class="gallery-thumb-btn" data-index={index} data-src={src} style={`flex: 0 0 72px; height: 48px; border: 2px solid ${index === 0 ? 'var(--accent)' : 'transparent'}; border-radius: 4px; overflow: hidden; cursor: pointer; padding: 0; background: var(--bg); transition: border-color 0.2s;`}>
-                  <img src={src} alt={`Thumbnail ${index + 1}`} style="width: 100%; height: 100%; object-fit: cover;" />
-                </button>
-              ))}
+            <div class="gallery-viewport">
+              <img
+                id="gallery-main"
+                src={project.screenshots[0]}
+                alt={`${project.title} screenshot 1`}
+              />
             </div>
 
             {project.screenshots.length > 1 && (
-              <div style="display: flex; justify-content: center; align-items: center; gap: 16px;">
-                <button class="btn-ghost gallery-prev" style="padding: 6px 12px; font-size: 13px;">← Prev</button>
-                <span class="gallery-indicator" style="font-family: var(--mono); font-size: 12px; color: var(--ink-2); letter-spacing: 0.05em;">
-                  1 / {project.screenshots.length}
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 1px solid var(--dark-line);">
+                <button type="button" class="btn-dark-outline" id="gallery-prev" style="min-height: 40px; padding: 0 14px;">
+                  &larr; PREV
+                </button>
+                <span style="font-family: var(--mono); font-size: 11px; color: var(--dark-ink-3);">
+                  USE ARROW KEYS OR THUMBNAILS
                 </span>
-                <button class="btn-ghost gallery-next" style="padding: 6px 12px; font-size: 13px;">Next →</button>
+                <button type="button" class="btn-dark-outline" id="gallery-next" style="min-height: 40px; padding: 0 14px;">
+                  NEXT &rarr;
+                </button>
               </div>
             )}
-          </project-gallery>
+
+            <div class="gallery-thumbs" id="gallery-thumbs">
+              {project.screenshots.map((src, idx) => (
+                <button
+                  type="button"
+                  class={`gallery-thumb ${idx === 0 ? 'is-active' : ''}`}
+                  data-index={idx}
+                  data-src={src}
+                  aria-label={`View screenshot ${idx + 1}`}
+                >
+                  <img src={src} alt={`${project.title} thumbnail ${idx + 1}`} loading="lazy" />
+                </button>
+              ))}
+            </div>
+          </div>
         ) : (
-          <p class="proj-desc" style="text-align: center;">No screenshots available.</p>
+          <div class="gallery-stage" style="padding: 48px 24px; text-align: center;">
+            <p style="font-family: var(--mono); font-size: 12px; color: var(--dark-ink-2);">
+              NO SCREENSHOTS ATTACHED YET. UPLOAD MEDIA FROM /ADMIN.
+            </p>
+          </div>
         )}
       </div>
-    )}
-  </section>
-  
-  <footer>
-    <span class="footer-copy">© 2026 MARZHENDO.DEV</span>
-    <span class="footer-copy">DESIGNED &amp; BUILT WITH PRECISION</span>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>&copy; 2026 {profile.codename}</span>
+      <a href="/admin" class="footer-admin-link">ADMIN // CMS</a>
+    </div>
   </footer>
 </BaseLayout>
 
 <script>
-  class ProjectGallery extends HTMLElement {
-    constructor() {
-      super();
-      this.currentIndex = 0;
-      this.mainImg = this.querySelector('#gallery-main-img');
-      this.thumbBtns = this.querySelectorAll('.gallery-thumb-btn');
-      this.prevBtn = this.querySelector('.gallery-prev');
-      this.nextBtn = this.querySelector('.gallery-next');
-      this.prevOverlay = this.querySelector('.gallery-prev-overlay');
-      this.nextOverlay = this.querySelector('.gallery-next-overlay');
-      this.indicator = this.querySelector('.gallery-indicator');
-      this.total = this.thumbBtns.length;
-      this.thumbsContainer = this.querySelector('.gallery-thumbnails');
+  const mainImg = document.getElementById('gallery-main') as HTMLImageElement | null;
+  const counter = document.getElementById('gallery-counter');
+  const prevBtn = document.getElementById('gallery-prev');
+  const nextBtn = document.getElementById('gallery-next');
+  const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('.gallery-thumb'));
 
-      if (this.total === 0) return;
+  if (mainImg && thumbs.length > 0) {
+    let current = 0;
 
-      this.thumbBtns.forEach((btn, index) => {
-        btn.addEventListener('click', () => this.goTo(index));
-      });
+    const goTo = (idx: number) => {
+      current = (idx + thumbs.length) % thumbs.length;
+      const target = thumbs[current];
+      const src = target.dataset.src;
+      if (src) mainImg.src = src;
+      mainImg.alt = `Project screenshot ${current + 1}`;
+      if (counter) counter.textContent = `${current + 1} / ${thumbs.length}`;
+      thumbs.forEach((btn, i) => btn.classList.toggle('is-active', i === current));
+      target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    };
 
-      const goPrev = () => this.goTo((this.currentIndex - 1 + this.total) % this.total);
-      const goNext = () => this.goTo((this.currentIndex + 1) % this.total);
+    thumbs.forEach((btn, i) => btn.addEventListener('click', () => goTo(i)));
+    prevBtn?.addEventListener('click', () => goTo(current - 1));
+    nextBtn?.addEventListener('click', () => goTo(current + 1));
 
-      if (this.prevBtn) this.prevBtn.addEventListener('click', goPrev);
-      if (this.nextBtn) this.nextBtn.addEventListener('click', goNext);
-      if (this.prevOverlay) this.prevOverlay.addEventListener('click', goPrev);
-      if (this.nextOverlay) this.nextOverlay.addEventListener('click', goNext);
-
-      this.handleKeyDown = (e) => {
-        const rect = this.getBoundingClientRect();
-        if (rect.top < window.innerHeight && rect.bottom >= 0) {
-          if (e.key === 'ArrowLeft') goPrev();
-          if (e.key === 'ArrowRight') goNext();
-        }
-      };
-    }
-
-    connectedCallback() {
-      window.addEventListener('keydown', this.handleKeyDown);
-    }
-
-    disconnectedCallback() {
-      window.removeEventListener('keydown', this.handleKeyDown);
-    }
-
-    goTo(index) {
-      this.currentIndex = index;
-      const targetBtn = this.thumbBtns[index];
-      const src = targetBtn.getAttribute('data-src');
-      
-      if (this.mainImg && src) this.mainImg.src = src;
-      
-      this.thumbBtns.forEach((btn, i) => {
-        btn.style.borderColor = i === index ? 'var(--accent)' : 'transparent';
-      });
-      
-      if (this.thumbsContainer) {
-        const btnLeft = targetBtn.offsetLeft;
-        const btnWidth = targetBtn.offsetWidth;
-        const containerWidth = this.thumbsContainer.clientWidth;
-        
-        this.thumbsContainer.scrollTo({
-          left: btnLeft - containerWidth / 2 + btnWidth / 2,
-          behavior: 'smooth'
-        });
-      }
-      
-      if (this.indicator) {
-        this.indicator.textContent = `${index + 1} / ${this.total}`;
-      }
-    }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') goTo(current - 1);
+      if (e.key === 'ArrowRight') goTo(current + 1);
+    });
   }
-  customElements.define('project-gallery', ProjectGallery);
 </script>
-
-<style>
-  .gallery-thumbnails::-webkit-scrollbar {
-    display: none;
-  }
-  .gallery-preview-container:hover .gallery-prev-overlay,
-  .gallery-preview-container:hover .gallery-next-overlay {
-    opacity: 1 !important;
-  }
-  .gallery-prev-overlay:hover,
-  .gallery-next-overlay:hover {
-    background: rgba(0,0,0,0.8) !important;
-  }
-</style>

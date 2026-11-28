@@ -1,171 +1,317 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { projects } from '../data/projects';
+import SiteNav from '../components/SiteNav.astro';
+import TalosHeroCanvas from '../components/TalosHeroCanvas.astro';
+import { getPortfolioData, groupSkillsByCategory } from '../lib/cms';
+
+const data = await getPortfolioData();
+const { profile, projects, organizations, skills } = data;
+const skillGroups = groupSkillsByCategory(skills);
+
+const categories = ['ALL', ...Array.from(new Set(projects.map((p) => p.category)))];
+const whatsappDisplay = profile.whatsapp_number.startsWith('62')
+  ? `+62 ${profile.whatsapp_number.slice(2, 5)}-${profile.whatsapp_number.slice(5, 9)}-${profile.whatsapp_number.slice(9)}`
+  : profile.whatsapp_number;
 ---
-<BaseLayout>
-  <!-- NAV -->
-  <nav class="nav">
-    <a href="#" class="nav-logo">MARZHENDO.DEV</a>
-    <ul class="nav-links">
-      <li><a href="#about">About</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-    <span class="nav-badge">OPEN TO WORK</span>
-  </nav>
 
-  <!-- HERO -->
-  <section id="about">
-    <div class="hero-left">
-      <div>
-        <p class="hero-eyebrow">INFORMATICS ENGINEERING · TELKOM UNIVERSITY PURWOKERTO</p>
-        <h1 class="hero-name">Marz<em>hendo</em><br>Galang.</h1>
-        <p class="hero-sub">Purwokerto, ID · Semester IV</p>
-      </div>
-      <div class="hero-ctas">
-        <a href="/src/cv.pdf" class="btn-primary" target="_blank" rel="noopener">Download CV</a>
-        <a href="#projects" class="btn-ghost">See projects</a>
-      </div>
-    </div>
-    <div class="hero-right">
-      <div class="terminal-window">
-        <div class="terminal-header">
-          <span class="dot close"></span>
-          <span class="dot minimize"></span>
-          <span class="dot maximize"></span>
-        </div>
-        <div class="terminal">
-          <div>
-            <span class="prompt">$</span><span id="t-line"></span><span class="cursor" id="t-cursor"></span>
-          </div>
-          <div class="sub" id="t-sub">
-            <div>&gt; backend in <span>Go</span> &amp; <span>Python</span></div>
-            <div>&gt; desktop apps with <span>Rust</span> + <span>Tauri</span></div>
-            <div>&gt; building toward fullstack + AI engineering</div>
-          </div>
-        </div>
-      </div>
-      <p class="hero-loc">ID · UTC+7 · Available remote &amp; on-site</p>
-    </div>
-  </section>
+<BaseLayout title={`${profile.full_name} — Software Engineer`} description={profile.bio}>
+  <SiteNav codename={profile.codename} statusBadge={profile.status_badge} />
 
-  <!-- PROJECTS -->
-  <section class="section" id="projects">
-    <div class="sec-header">
-      <span class="sec-label">SELECTED PROJECTS</span>
-      <h2 class="sec-title">Things I've built.</h2>
-    </div>
-    <table class="proj-table">
-      {projects.map((project, index) => (
-        <tr tabindex="0" role="link" aria-label={`Open project ${project.title}`} onclick={`window.location.href='/projects/${project.slug}'`} onkeydown={`if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.location.href='/projects/${project.slug}'; }`}>
-          <td><p class="proj-num">{(index + 1).toString().padStart(2, '0')}</p></td>
-          <td>
-            <p class="proj-name">{project.title}</p>
-            <p class="proj-desc">{project.description}</p>
-            <div class="proj-tags">
-              {project.stack.map(tag => (
-                <span class="tag">{tag}</span>
-              ))}
-              <a href={project.repoUrl} target="_blank" rel="noopener" class="tag" style="border-color: var(--ink-3); color: var(--ink-3); text-decoration: none;" onclick="event.stopPropagation()">Source ↗</a>
+  <main id="main-content">
+    <!-- 01 // OPERATOR DOSSIER (HERO + ABOUT + PHOTO + TALOS-II 3D) -->
+    <section id="about" class="hero-section dot-grid">
+      <TalosHeroCanvas />
+      <div class="wrap hero-grid">
+        <div>
+          <div class="hero-eyebrow-row">
+            <span class="eyebrow-tag">{profile.eyebrow}</span>
+          </div>
+
+          <h1 class="hero-title">
+            {profile.full_name.split(' ').slice(0, 2).join(' ')}<br />
+            <span class="accent-underline">{profile.full_name.split(' ').slice(2).join(' ') || 'Engineer.'}</span>
+          </h1>
+
+          <p class="hero-lead">{profile.headline}</p>
+          <p class="hero-bio">{profile.bio}</p>
+
+          <div class="hero-actions">
+            <a href="#projects" class="btn-signal">Inspect Projects &rarr;</a>
+            <a href={profile.cv_url} class="btn-outline" target="_blank" rel="noopener">Download CV (PDF)</a>
+          </div>
+
+          <div class="hero-telemetry">
+            <div class="telemetry-cell">
+              <span class="telemetry-label">BASE // LOCATION</span>
+              <span class="telemetry-value">{profile.location}</span>
             </div>
-          </td>
-          <td class="proj-year">{project.year}</td>
-          <td class="proj-arr">→</td>
-        </tr>
-      ))}
-    </table>
-  </section>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">TIMEZONE</span>
+              <span class="telemetry-value tabular">{profile.timezone}</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">SHIPPED BUILDS</span>
+              <span class="telemetry-value tabular">{String(projects.length).padStart(2, '0')} PROJECTS</span>
+            </div>
+          </div>
+        </div>
 
-  <!-- SKILLS -->
-  <section class="section" id="skills">
-    <div class="sec-header">
-      <span class="sec-label">SKILLS &amp; TOOLS</span>
-      <h2 class="sec-title">How I build.</h2>
-    </div>
-    <div class="skills-grid">
-      <div class="skill-col">
-        <p class="skill-col-title">BACKEND &amp; SYSTEMS</p>
-        <p class="skill-col-intro">Primary stack, used across production projects.</p>
-        <ul class="skill-list">
-          <li>Go / Golang</li>
-          <li>Python</li>
-          <li>Node.js</li>
-          <li>Gin / GORM</li>
-          <li>REST API</li>
-        </ul>
-      </div>
-      <div class="skill-col">
-        <p class="skill-col-title">DESKTOP &amp; FRONTEND</p>
-        <p class="skill-col-intro">Shipped native desktop apps and web interfaces.</p>
-        <ul class="skill-list">
-          <li>Rust + Tauri</li>
-          <li>Wails v2</li>
-          <li>React / Next.js</li>
-          <li>TypeScript</li>
-          <li>Tailwind CSS</li>
-        </ul>
-      </div>
-      <div class="skill-col">
-        <p class="skill-col-title">DATABASE &amp; CLOUD</p>
-        <p class="skill-col-intro">Hands-on across relational databases and cloud platforms.</p>
-        <ul class="skill-list">
-          <li>MySQL</li>
-          <li>PostgreSQL</li>
-          <li>Supabase</li>
-          <li>Docker</li>
-          <li>Laravel 11</li>
-        </ul>
-      </div>
-      <div class="skill-col">
-        <p class="skill-col-title">DATA &amp; AI</p>
-        <p class="skill-col-intro">Exploring data pipelines and applied machine learning.</p>
-        <ul class="skill-list">
-          <li>Pandas / NumPy</li>
-          <li>Matplotlib</li>
-          <li>Scikit-learn</li>
-          <li>TensorFlow.js</li>
-          <li>Jupyter</li>
-        </ul>
-      </div>
-    </div>
-  </section>
+        <aside class="hud-frame dossier-card" aria-label="Operator profile dossier">
+          <div class="dossier-header">
+            <span class="dossier-id">OP-DOSSIER // 01</span>
+            <span class="dossier-code tabular">ID: MGS-2026</span>
+          </div>
 
-  <!-- CONTACT -->
-  <section id="contact">
-    <div class="contact-left">
-      <h2 class="contact-headline">Let's build<br><em>something</em><br>together.</h2>
-      <p class="contact-body">Available for internship roles — backend, fullstack, or anything in between. Remote-friendly, fast learner, ships real software.</p>
-    </div>
-    <div class="contact-right">
-      <a href="mailto:marzhendogalangs@gmail.com" class="contact-link">
-        <span class="contact-link-label">EMAIL</span>
-        <span class="contact-link-val">marzhendogalangs@gmail.com</span>
-        <span class="contact-link-arr">→</span>
-      </a>
-      <a href="https://github.com/marzhendo" class="contact-link" target="_blank" rel="noopener">
-        <span class="contact-link-label">GITHUB</span>
-        <span class="contact-link-val">github.com/marzhendo</span>
-        <span class="contact-link-arr">→</span>
-      </a>
-      <a href="https://linkedin.com/in/marzhendo" class="contact-link" target="_blank" rel="noopener">
-        <span class="contact-link-label">LINKEDIN</span>
-        <span class="contact-link-val">linkedin.com/in/marzhendo</span>
-        <span class="contact-link-arr">→</span>
-      </a>
-      <a href="https://wa.me/6285156975860" class="contact-link" target="_blank" rel="noopener">
-        <span class="contact-link-label">WHATSAPP</span>
-        <span class="contact-link-val">+62 851-5697-5860</span>
-        <span class="contact-link-arr">→</span>
-      </a>
-    </div>
-  </section>
+          <div class="dossier-photo-wrap">
+            <span class="dossier-bg-watermark" aria-hidden="true">01</span>
+            <img
+              src={profile.photo_url}
+              alt={`Portrait of ${profile.full_name}`}
+              class="dossier-photo dossier-photo-cutout"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
 
-  <!-- FOOTER -->
-  <footer>
-    <span class="footer-copy">© 2026 MARZHENDO.DEV</span>
-    <span class="footer-copy">DESIGNED &amp; BUILT WITH PRECISION</span>
+          <div class="dossier-footer">
+            <div>
+              <p class="dossier-meta-name">{profile.full_name}</p>
+              <p class="dossier-meta-sub">BACKEND · DESKTOP · APPLIED AI</p>
+            </div>
+            <div class="dossier-calibration" aria-hidden="true">
+              <span class="cal-bar c1"></span>
+              <span class="cal-bar c2"></span>
+              <span class="cal-bar c3"></span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 02 // SELECTED PROJECTS (MATTE OBSIDIAN CONTRAST BAND) -->
+    <section id="projects" class="section-band band-dark dot-grid-dark">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="sec-kicker"><span class="tabular">02 //</span> SELECTED PROJECTS</p>
+            <h2 class="sec-title">Systems shipped and running.</h2>
+          </div>
+          <span class="sec-counter tabular">{String(projects.length).padStart(2, '0')} RECORDS</span>
+        </div>
+
+        {categories.length > 2 && (
+          <div class="project-filters" role="tablist" aria-label="Filter projects by category">
+            {categories.map((cat, idx) => (
+              <button
+                type="button"
+                class={`filter-tab ${idx === 0 ? 'is-active' : ''}`}
+                data-filter={cat}
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div class="projects-grid" id="projects-grid">
+          {projects.map((project, index) => {
+            const cover = project.screenshots && project.screenshots.length > 0 ? project.screenshots[0] : null;
+            return (
+              <article class="project-card" data-category={project.category}>
+                <a href={`/projects/${project.slug}`} class="project-card-media" aria-label={`Inspect ${project.title}`}>
+                  {cover ? (
+                    <img src={cover} alt={`${project.title} interface preview`} loading="lazy" decoding="async" />
+                  ) : (
+                    <div class="project-media-placeholder">
+                      <span style="font-family: var(--mono); font-size: 11px; color: var(--dark-ink-3);">
+                        {project.demo_type === 'live-embed' ? 'LIVE WEB DEPLOYMENT' : 'SYSTEM ARCHIVE'}
+                      </span>
+                      <span style="font-family: var(--condensed); font-size: 40px; font-weight: 700; letter-spacing: 0.04em; color: var(--dark-ink); line-height: 1;">
+                        {project.title.toUpperCase()}
+                      </span>
+                      <span style="font-family: var(--mono); font-size: 11px; color: var(--signal);">
+                        {project.demo_url ? project.demo_url.replace(/^https?:\/\//, '') : project.repo_url.replace(/^https?:\/\//, '')}
+                      </span>
+                    </div>
+                  )}
+                  <span class="project-media-badge">
+                    {project.demo_type === 'live-embed' ? 'LIVE DEMO' : 'SCREENSHOTS'}
+                  </span>
+                </a>
+
+                <div class="project-card-body">
+                  <div class="project-meta-row tabular">
+                    <span>{String(index + 1).padStart(2, '0')} // {project.category}</span>
+                    <span>{project.year}</span>
+                  </div>
+
+                  <h3 class="project-title">
+                    <a href={`/projects/${project.slug}`}>{project.title}</a>
+                  </h3>
+
+                  <p class="project-desc">{project.description}</p>
+
+                  <div class="stack-row">
+                    {project.stack.map((tag) => (
+                      <span class="stack-chip">{tag}</span>
+                    ))}
+                  </div>
+
+                  <div class="project-card-foot">
+                    <a href={`/projects/${project.slug}`} class="project-link-primary">
+                      OPEN CASE &rarr;
+                    </a>
+                    {project.repo_url && (
+                      <a href={project.repo_url} target="_blank" rel="noopener" class="project-link-secondary">
+                        SOURCE &#8599;
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // EXPERIENCE & ORGANIZATIONS -->
+    <section id="experience" class="section-band">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="sec-kicker"><span class="tabular">03 //</span> EXPERIENCE &amp; ORGANIZATIONS</p>
+            <h2 class="sec-title">Work and campus leadership.</h2>
+          </div>
+          <span class="sec-counter tabular">{String(organizations.length).padStart(2, '0')} ENTRIES</span>
+        </div>
+
+        <div class="org-list">
+          {organizations.map((org) => (
+            <article class="org-row">
+              <div>
+                <p class="org-period tabular">{org.period}</p>
+                {org.location && <p class="org-loc">{org.location}</p>}
+              </div>
+
+              <div>
+                <h3 class="org-role">{org.role}</h3>
+                <p class="org-name">
+                  {org.organization}{org.division ? ` · ${org.division}` : ''}
+                </p>
+                <p class="org-summary">{org.summary}</p>
+                {org.highlights && org.highlights.length > 0 && (
+                  <ul class="org-highlights">
+                    {org.highlights.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 // TECH STACK, FRAMEWORKS & TOOLS (SPEC MATRIX) -->
+    <section id="stack" class="section-band dot-grid">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="sec-kicker"><span class="tabular">04 //</span> TECH STACK &amp; TOOLS</p>
+            <h2 class="sec-title">Languages, frameworks, and infrastructure.</h2>
+          </div>
+          <span class="sec-counter tabular">{String(skills.length).padStart(2, '0')} MODULES</span>
+        </div>
+
+        <div class="spec-matrix">
+          {skillGroups.map((group) => (
+            <div class="spec-cell">
+              <div>
+                <div class="spec-cell-head">
+                  <h3 class="spec-cat-title">{group.category}</h3>
+                  <span class="spec-cat-code tabular">{group.category_code}</span>
+                </div>
+                {group.subtitle && <p class="spec-cat-sub" style="margin-top: 8px;">{group.subtitle}</p>}
+              </div>
+
+              <ul class="spec-items">
+                {group.items.map((skill) => (
+                  <li class="spec-item">
+                    <span class="spec-item-name">{skill.name}</span>
+                    <span class="spec-item-level">{skill.level}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 // CONTACT -->
+    <section id="contact" class="section-band">
+      <div class="wrap contact-grid">
+        <div>
+          <p class="sec-kicker"><span class="tabular">05 //</span> DIRECT CONTACT</p>
+          <h2 class="contact-headline">Start a technical conversation.</h2>
+          <p class="contact-note">{profile.availability_note}</p>
+          <a href={`mailto:${profile.email}`} class="btn-signal">Send Email &rarr;</a>
+        </div>
+
+        <div class="contact-channels">
+          <a href={`mailto:${profile.email}`} class="contact-row">
+            <span class="contact-row-label">EMAIL</span>
+            <span class="contact-row-val">{profile.email}</span>
+            <span class="contact-row-arr" aria-hidden="true">&rarr;</span>
+          </a>
+          <a href={profile.github_url} target="_blank" rel="noopener" class="contact-row">
+            <span class="contact-row-label">GITHUB</span>
+            <span class="contact-row-val">{profile.github_url.replace(/^https?:\/\//, '')}</span>
+            <span class="contact-row-arr" aria-hidden="true">&#8599;</span>
+          </a>
+          <a href={profile.linkedin_url} target="_blank" rel="noopener" class="contact-row">
+            <span class="contact-row-label">LINKEDIN</span>
+            <span class="contact-row-val">{profile.linkedin_url.replace(/^https?:\/\//, '')}</span>
+            <span class="contact-row-arr" aria-hidden="true">&#8599;</span>
+          </a>
+          <a href={`https://wa.me/${profile.whatsapp_number}`} target="_blank" rel="noopener" class="contact-row">
+            <span class="contact-row-label">WHATSAPP</span>
+            <span class="contact-row-val tabular">{whatsappDisplay}</span>
+            <span class="contact-row-arr" aria-hidden="true">&#8599;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>&copy; 2026 {profile.codename} // {profile.location.toUpperCase()}</span>
+      <a href="/admin" class="footer-admin-link">ADMIN // CMS</a>
+    </div>
   </footer>
-
-  <script is:inline src="/main.js" defer></script>
 </BaseLayout>
+
+<script>
+  const filterTabs = document.querySelectorAll<HTMLButtonElement>('.filter-tab');
+  const cards = document.querySelectorAll<HTMLElement>('.project-card');
+
+  filterTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const selected = tab.dataset.filter || 'ALL';
+      filterTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      cards.forEach((card) => {
+        const match = selected === 'ALL' || card.dataset.category === selected;
+        card.style.display = match ? '' : 'none';
+      });
+    });
+  });
+</script>

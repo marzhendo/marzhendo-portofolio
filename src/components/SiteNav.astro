@@ -1,0 +1,98 @@
+---
+interface Props {
+  codename: string;
+  statusBadge: string;
+  isSubpage?: boolean;
+}
+
+const { codename, statusBadge, isSubpage = false } = Astro.props;
+const prefix = isSubpage ? '/' : '';
+---
+<header class="site-header">
+  <div class="wrap nav-inner">
+    <a href="/" class="nav-brand" aria-label={`${codename} home`}>
+      <span class="nav-brand-mark" aria-hidden="true"></span>
+      <span class="nav-brand-text">{codename}</span>
+    </a>
+
+    <nav aria-label="Primary navigation">
+      <ul class="nav-links">
+        <li><a href={`${prefix}#about`}><span class="nav-idx tabular">01</span> ABOUT</a></li>
+        <li><a href={`${prefix}#projects`}><span class="nav-idx tabular">02</span> PROJECTS</a></li>
+        <li><a href={`${prefix}#experience`}><span class="nav-idx tabular">03</span> EXPERIENCE</a></li>
+        <li><a href={`${prefix}#stack`}><span class="nav-idx tabular">04</span> STACK</a></li>
+        <li><a href={`${prefix}#contact`}><span class="nav-idx tabular">05</span> CONTACT</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-right">
+      <span class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        {statusBadge}
+      </span>
+      <button
+        type="button"
+        class="nav-menu-btn"
+        id="open-mobile-menu"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="7" x2="21" y2="7"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="17" x2="21" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+  <div class="mobile-drawer-top">
+    <span class="nav-brand-text" style="color: var(--dark-ink);">{codename} // NAV</span>
+    <button type="button" class="mobile-drawer-close" id="close-mobile-menu" aria-label="Close navigation menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <ul class="mobile-drawer-nav">
+    <li><a href={`${prefix}#about`} data-drawer-link>About <span class="tabular">01</span></a></li>
+    <li><a href={`${prefix}#projects`} data-drawer-link>Projects <span class="tabular">02</span></a></li>
+    <li><a href={`${prefix}#experience`} data-drawer-link>Experience <span class="tabular">03</span></a></li>
+    <li><a href={`${prefix}#stack`} data-drawer-link>Tech Stack <span class="tabular">04</span></a></li>
+    <li><a href={`${prefix}#contact`} data-drawer-link>Contact <span class="tabular">05</span></a></li>
+  </ul>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+    <span class="status-pill">{statusBadge}</span>
+    <a href="/admin" style="font-family: var(--mono); font-size: 11px; color: var(--dark-ink-3); text-decoration: none;">ADMIN // CMS</a>
+  </div>
+</div>
+
+<script>
+  const openBtn = document.getElementById('open-mobile-menu');
+  const closeBtn = document.getElementById('close-mobile-menu');
+  const drawer = document.getElementById('mobile-drawer');
+  const drawerLinks = document.querySelectorAll('[data-drawer-link]');
+
+  function setDrawerOpen(open: boolean) {
+    if (!drawer || !openBtn) return;
+    drawer.classList.toggle('is-open', open);
+    drawer.setAttribute('aria-hidden', String(!open));
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  openBtn?.addEventListener('click', () => setDrawerOpen(true));
+  closeBtn?.addEventListener('click', () => setDrawerOpen(false));
+  drawerLinks.forEach((link) => link.addEventListener('click', () => setDrawerOpen(false)));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer?.classList.contains('is-open')) {
+      setDrawerOpen(false);
+    }
+  });
+</script>

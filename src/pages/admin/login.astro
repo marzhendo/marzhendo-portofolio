@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/admin.css';
+import { getAdminSession, isSupabaseConfigured } from '../../lib/supabase';
+
+const session = await getAdminSession(Astro.cookies);
+if (session) {
+  return Astro.redirect('/admin');
+}
+
+const configured = isSupabaseConfigured();
+---
+
+<BaseLayout title="Admin Login — MARZHENDO.DEV" theme="admin">
+  <main id="main-content" class="login-wrap dot-grid-dark">
+    <div class="login-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--dark-line);">
+        <span class="admin-brand">
+          <span class="admin-brand-tag">CMS</span>
+          MARZHENDO.DEV
+        </span>
+        <a href="/" style="font-family: var(--mono); font-size: 11px; color: var(--dark-ink-3); text-decoration: none;">
+          &larr; PORTFOLIO
+        </a>
+      </div>
+
+      <h1 class="login-title">Operator Authentication</h1>
+      <p class="login-sub">Sign in with your Supabase Admin account to manage projects, organizational roles, tech stack, and profile data.</p>
+
+      {!configured && (
+        <div class="admin-banner" style="margin-bottom: 20px;">
+          <div>
+            <strong style="display: block; font-family: var(--mono); font-size: 11px; color: var(--signal); margin-bottom: 6px;">
+              SETUP REQUIRED // SUPABASE ENV MISSING
+            </strong>
+            <p style="font-size: 12px; color: var(--dark-ink-2); line-height: 1.55;">
+              1. Copy <code>.env.example</code> to <code>.env</code> and add <code>PUBLIC_SUPABASE_URL</code> + <code>PUBLIC_SUPABASE_ANON_KEY</code>.<br />
+              2. Run <code>supabase/schema.sql</code> in Supabase SQL Editor.<br />
+              3. Create your admin user in Supabase Authentication &rarr; Users.
+            </p>
+          </div>
+        </div>
+      )}
+
+      <form id="login-form" novalidate>
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="form-field">
+            <label for="email" class="form-label">Admin Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              class="form-input"
+              required
+              autocomplete="email"
+              autocapitalize="none"
+              autocorrect="off"
+              placeholder="marzhendogalangs@gmail.com"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="password" class="form-label">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              class="form-input"
+              required
+              autocomplete="current-password"
+              enterkeyhint="go"
+              placeholder="••••••••••••"
+            />
+          </div>
+        </div>
+
+        <p id="login-error" role="alert" style="margin-top: 12px; font-family: var(--mono); font-size: 12px; color: #FCA5A5; min-height: 18px;"></p>
+
+        <div class="form-actions" style="margin-top: 16px;">
+          <button type="submit" id="login-submit" class="btn-signal" style="width: 100%;" disabled={!configured}>
+            Sign In to Terminal &rarr;
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('login-form') as HTMLFormElement | null;
+  const errorEl = document.getElementById('login-error');
+  const submitBtn = document.getElementById('login-submit') as HTMLButtonElement | null;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form || !submitBtn) return;
+
+    const formData = new FormData(form);
+    const email = String(formData.get('email') || '').trim();
+    const password = String(formData.get('password') || '');
+
+    if (errorEl) errorEl.textContent = '';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'AUTHENTICATING...';
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        if (errorEl) errorEl.textContent = json.error || 'Authentication failed.';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'SIGN IN TO TERMINAL →';
+        return;
+      }
+      window.location.href = '/admin';
+    } catch {
+      if (errorEl) errorEl.textContent = 'Network error. Please try again.';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'SIGN IN TO TERMINAL →';
+    }
+  });
+</script>

@@ -1,22 +1,38 @@
 ---
 import '../styles/global.css';
 
-const { title = "Marzhendo Galang Saputra — Software Engineer", description = "Portfolio of Marzhendo Galang Saputra, a versatile software engineer based in Purwokerto, ID specializing in backend development, desktop applications, and AI engineering." } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  theme?: 'light' | 'admin';
+}
+
+const {
+  title = 'Marzhendo Galang Saputra — Software Engineer',
+  description = 'Portfolio of Marzhendo Galang Saputra — Informatics Engineering student building backend APIs in Go & Python, offline desktop software in Rust & Wails, and applied AI systems.',
+  theme = 'light',
+} = Astro.props;
+
+const themeColor = theme === 'admin' ? '#0B0D10' : '#F5F6F7';
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme={theme}>
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content={themeColor} />
   <title>{title}</title>
   <meta name="description" content={description} />
   <meta property="og:title" content={title} />
-  <meta property="og:description" content="Semester 4 Informatics Engineering student building production-grade software with Go, Rust, Tauri, and more." />
+  <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://marzhendo.dev" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
@@ -24,6 +40,7 @@ const { title = "Marzhendo Galang Saputra — Software Engineer", description = 
   <slot name="head" />
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
   <slot />
 </body>
 </html>

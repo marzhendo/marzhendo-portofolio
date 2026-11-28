@@ -1,0 +1,236 @@
+-- ============================================================
+-- MARZHENDO.DEV // Portfolio CMS Schema (Supabase PostgreSQL)
+-- Run this once in Supabase Dashboard > SQL Editor
+-- ============================================================
+
+-- 1. Profile (Singleton Row id = 1)
+create table if not exists public.profile (
+  id int primary key default 1 check (id = 1),
+  full_name text not null,
+  codename text not null default 'MARZHENDO.DEV',
+  eyebrow text not null default '',
+  headline text not null default '',
+  bio text not null default '',
+  location text not null default '',
+  timezone text not null default 'UTC+7',
+  status_badge text not null default 'OPEN TO INTERNSHIP',
+  availability_note text not null default '',
+  photo_url text not null default '/src/marzhendo-cutout.png',
+  cv_url text not null default '/src/cv.pdf',
+  email text not null default '',
+  github_url text not null default '',
+  linkedin_url text not null default '',
+  whatsapp_number text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+-- 2. Projects
+create table if not exists public.projects (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  title text not null,
+  year text not null default '2026',
+  category text not null default 'SOFTWARE',
+  description text not null default '',
+  stack text[] not null default '{}',
+  demo_type text not null default 'showcase-only' check (demo_type in ('live-embed', 'showcase-only')),
+  demo_url text,
+  screenshots text[] not null default '{}',
+  repo_url text not null default '',
+  featured boolean not null default true,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 3. Organizations
+create table if not exists public.organizations (
+  id uuid primary key default gen_random_uuid(),
+  organization text not null,
+  role text not null,
+  division text not null default '',
+  period text not null default '',
+  location text not null default '',
+  summary text not null default '',
+  highlights text[] not null default '{}',
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+-- 4. Skills & Tools
+create table if not exists public.skills (
+  id uuid primary key default gen_random_uuid(),
+  category text not null,
+  category_code text not null default 'SYS-01',
+  subtitle text not null default '',
+  name text not null,
+  level text not null default 'Production',
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+-- ============================================================
+-- Row Level Security (Public Read, Authenticated Admin Write)
+-- ============================================================
+alter table public.profile enable row level security;
+alter table public.projects enable row level security;
+alter table public.organizations enable row level security;
+alter table public.skills enable row level security;
+
+-- Profile policies
+drop policy if exists "Public read profile" on public.profile;
+create policy "Public read profile" on public.profile for select to anon, authenticated using (true);
+drop policy if exists "Admin write profile" on public.profile;
+create policy "Admin write profile" on public.profile for all to authenticated using (true) with check (true);
+
+-- Projects policies
+drop policy if exists "Public read projects" on public.projects;
+create policy "Public read projects" on public.projects for select to anon, authenticated using (true);
+drop policy if exists "Admin write projects" on public.projects;
+create policy "Admin write projects" on public.projects for all to authenticated using (true) with check (true);
+
+-- Organizations policies
+drop policy if exists "Public read organizations" on public.organizations;
+create policy "Public read organizations" on public.organizations for select to anon, authenticated using (true);
+drop policy if exists "Admin write organizations" on public.organizations;
+create policy "Admin write organizations" on public.organizations for all to authenticated using (true) with check (true);
+
+-- Skills policies
+drop policy if exists "Public read skills" on public.skills;
+create policy "Public read skills" on public.skills for select to anon, authenticated using (true);
+drop policy if exists "Admin write skills" on public.skills;
+create policy "Admin write skills" on public.skills for all to authenticated using (true) with check (true);
+
+-- ============================================================
+-- Storage Bucket for Uploaded Project Screenshots & Photos
+-- ============================================================
+insert into storage.buckets (id, name, public)
+values ('portfolio-media', 'portfolio-media', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Public view portfolio-media" on storage.objects;
+create policy "Public view portfolio-media"
+on storage.objects for select
+to public
+using (bucket_id = 'portfolio-media');
+
+drop policy if exists "Authenticated upload portfolio-media" on storage.objects;
+create policy "Authenticated upload portfolio-media"
+on storage.objects for insert
+to authenticated
+with check (bucket_id = 'portfolio-media');
+
+drop policy if exists "Authenticated delete portfolio-media" on storage.objects;
+create policy "Authenticated delete portfolio-media"
+on storage.objects for delete
+to authenticated
+using (bucket_id = 'portfolio-media');
+
+-- ============================================================
+-- Initial Seed Data
+-- ============================================================
+insert into public.profile (
+  id, full_name, codename, eyebrow, headline, bio, location, timezone,
+  status_badge, availability_note, photo_url, cv_url, email, github_url, linkedin_url, whatsapp_number
+) values (
+  1,
+  'Marzhendo Galang Saputra',
+  'MARZHENDO.DEV',
+  'INFORMATICS ENGINEERING // TELKOM UNIVERSITY PURWOKERTO',
+  'Backend systems, local-first desktop software, and applied AI.',
+  'Fourth-semester Informatics Engineering student in Purwokerto. I build production APIs in Go and Python, offline desktop tools in Rust and Wails, and internal web systems used by student organizations and local businesses.',
+  'Purwokerto, Central Java',
+  'UTC+7',
+  'OPEN TO INTERNSHIP',
+  'Available for backend, fullstack, or desktop engineering internships — remote or on-site.',
+  '/src/marzhendo-cutout.png',
+  '/src/cv.pdf',
+  'marzhendogalangs@gmail.com',
+  'https://github.com/marzhendo',
+  'https://linkedin.com/in/marzhendo',
+  '6285156975860'
+) on conflict (id) do nothing;
+
+insert into public.projects (slug, title, year, category, description, stack, demo_type, demo_url, screenshots, repo_url, featured, sort_order) values
+  ('get-ur-ats', 'get-ur-ats', '2026', 'WEB APPLICATION', 'ATS resume builder and parser that flags formatting issues and missing role keywords before applicants submit to automated screening systems.', array['Next.js', 'React', 'Tailwind CSS', 'Vercel'], 'live-embed', 'https://get-ur-ats.vercel.app/', '{}', 'https://github.com/marzhendo/get-ur-ats', true, 1),
+  ('perintis', 'Perintis', '2026', 'AI / BACKEND', 'AI business assistant for Indonesian UMKM built with FastAPI and Gemini, featuring dependency-injected rate limiting and proxy-aware IP controls.', array['FastAPI', 'Python', 'Next.js', 'Gemini AI'], 'live-embed', 'https://perintis-umkm.web.app/', '{}', 'https://github.com/marzhendo/perintis', true, 2),
+  ('toko-jadi-pos', 'Toko Jadi POS', '2026', 'FULLSTACK SYSTEM', 'Point-of-sale and accounting web app for local retail shops covering cashier checkout, stock tracking, customer credit (kasbon), consignment, and profit-loss reports.', array['Laravel', 'Vue', 'Tailwind CSS', 'MySQL'], 'showcase-only', null, array['/screenshots/toko-jadi-pos/welcome-page.png','/screenshots/toko-jadi-pos/login-page.png','/screenshots/toko-jadi-pos/dashboard.png','/screenshots/toko-jadi-pos/kasir.png','/screenshots/toko-jadi-pos/master-produk.png','/screenshots/toko-jadi-pos/stok.png','/screenshots/toko-jadi-pos/data-pelanggan.png','/screenshots/toko-jadi-pos/manajemen-kasbon.png','/screenshots/toko-jadi-pos/titipan-barang.png','/screenshots/toko-jadi-pos/produk-terlaris.png','/screenshots/toko-jadi-pos/riwayat-transaksi.png','/screenshots/toko-jadi-pos/laporan-penjualan.png','/screenshots/toko-jadi-pos/untung-rugi.png'], 'https://github.com/marzhendo/toko-jadi-pos', true, 3),
+  ('hmif-erp', 'HMIF ERP', '2026', 'INTERNAL ERP', 'Internal operations platform for the Informatics Student Association (HMIF) unifying member directory, role-based finance ledger, inventory loans, and event workflows.', array['Laravel 11', 'Blade', 'Tailwind CSS', 'MySQL', 'Spatie'], 'showcase-only', null, array['/screenshots/hmif-erp/login-page.png','/screenshots/hmif-erp/dashboard.png','/screenshots/hmif-erp/dashboard-visualisasi.png','/screenshots/hmif-erp/events.png','/screenshots/hmif-erp/finance.png','/screenshots/hmif-erp/inventory.png','/screenshots/hmif-erp/member.png','/screenshots/hmif-erp/organization.png'], 'https://github.com/marzhendo/HMIF-ERP', true, 4),
+  ('purepress', 'PurePress', '2026', 'DESKTOP UTILITY', 'Offline desktop batch compressor for images and PDFs powered by Go, Wails v2, and Ghostscript. Processes local files without uploading them to third-party servers.', array['Go', 'Wails v2', 'React', 'Ghostscript'], 'showcase-only', null, array['/screenshots/purepress/dashboard.png','/screenshots/purepress/batch-processing.png'], 'https://github.com/marzhendo/PurePress', true, 5),
+  ('vaultkey', 'VaultKey', '2026', 'DESKTOP SECURITY', 'Local-only password vault built with Tauri and Rust. Encrypts credentials on disk using AES-256-GCM and Argon2id key derivation with zero cloud sync.', array['Tauri', 'Rust', 'React', 'SQLite'], 'showcase-only', null, array['/screenshots/vaultkey/setup.png','/screenshots/vaultkey/dashboard.png','/screenshots/vaultkey/add-entry.png','/screenshots/vaultkey/generator.png'], 'https://github.com/marzhendo/VaultKey', true, 6)
+on conflict (slug) do nothing;
+
+insert into public.organizations (organization, role, division, period, location, summary, highlights, sort_order)
+select v.organization, v.role, v.division, v.period, v.location, v.summary, v.highlights, v.sort_order
+from (values
+  (
+    'Telkomsel',
+    'Information Technology Intern',
+    'Internship',
+    'OCT 2026 — PRESENT',
+    'South Jakarta, ID',
+    'Contributing to internal IT and software engineering initiatives during an active internship at Telkomsel.',
+    '{}'::text[],
+    1
+  ),
+  (
+    'HMIF IT Telkom Purwokerto',
+    'Staff, Talent Development & Innovation',
+    'Informatics Student Association',
+    'JAN 2026 — PRESENT',
+    'Purwokerto, ID',
+    'Ran budgeting, public outreach, event scheduling, and logistics across four department-wide student programs.',
+    array[
+      'Treasurer (Fit n Fun Public Fishing Competition): Built the event budget (RAB), tracked registration income and expenses, and submitted a balanced final financial report (LPJ).',
+      'Head of Public Relations (PODCAST Informatics): Handled venue proposals and student outreach campaigns, lifting community engagement by over 20%.',
+      'Head of Event Division (Academic Quiz Competition / LCC): Planned the competition format, coordinated sub-teams, and kept the event running on schedule.',
+      'Head of Logistics (Ngafirmatics Iftar Gathering): Audited venue and equipment needs early so all gear was in place ahead of the gathering.'
+    ],
+    2
+  ),
+  (
+    'HMIF IT Telkom Purwokerto',
+    'Staff, Interest & Talent (Minat dan Bakat)',
+    'Informatics Student Association',
+    'JAN 2025 — JAN 2026',
+    'Purwokerto, ID',
+    'Helped plan and run five campus programs covering student orientation, sports, cybersecurity tournaments, and student elections.',
+    array[
+      'Head of Publication, Decoration & Documentation (Kenali): Led the creative team producing event visuals, promotional posts, and documentation.',
+      'Head of Event Division (Fit n Fun): Planned the department sports rundown and coordinated on-site execution.',
+      'Security Coordinator (INFENTRA): Set up crowd-flow guidelines and coordinated safety personnel for a campus cybersecurity and console tournament.',
+      'Event & Logistics Staff (Welcoming Party & PEMIRA): Handled venue setup, on-site troubleshooting, equipment prep, and formal correspondence.'
+    ],
+    3
+  )
+) as v(organization, role, division, period, location, summary, highlights, sort_order)
+where not exists (select 1 from public.organizations);
+
+insert into public.skills (category, category_code, subtitle, name, level, sort_order)
+select v.category, v.category_code, v.subtitle, v.name, v.level, v.sort_order
+from (values
+  ('BACKEND & SYSTEMS', 'SYS-01', 'Primary stack used in production APIs and services.', 'Go / Golang', 'Primary', 1),
+  ('BACKEND & SYSTEMS', 'SYS-01', 'Primary stack used in production APIs and services.', 'Python (FastAPI)', 'Primary', 2),
+  ('BACKEND & SYSTEMS', 'SYS-01', 'Primary stack used in production APIs and services.', 'Node.js', 'Production', 3),
+  ('BACKEND & SYSTEMS', 'SYS-01', 'Primary stack used in production APIs and services.', 'Gin / GORM', 'Production', 4),
+  ('BACKEND & SYSTEMS', 'SYS-01', 'Primary stack used in production APIs and services.', 'Laravel 11', 'Production', 5),
+  ('BACKEND & SYSTEMS', 'SYS-01', 'Primary stack used in production APIs and services.', 'REST API Design', 'Primary', 6),
+  ('DESKTOP & FRONTEND', 'UI-02', 'Offline native desktop apps and responsive web interfaces.', 'Rust + Tauri', 'Production', 7),
+  ('DESKTOP & FRONTEND', 'UI-02', 'Offline native desktop apps and responsive web interfaces.', 'Go + Wails v2', 'Production', 8),
+  ('DESKTOP & FRONTEND', 'UI-02', 'Offline native desktop apps and responsive web interfaces.', 'React / Next.js', 'Primary', 9),
+  ('DESKTOP & FRONTEND', 'UI-02', 'Offline native desktop apps and responsive web interfaces.', 'Astro', 'Production', 10),
+  ('DESKTOP & FRONTEND', 'UI-02', 'Offline native desktop apps and responsive web interfaces.', 'TypeScript', 'Primary', 11),
+  ('DESKTOP & FRONTEND', 'UI-02', 'Offline native desktop apps and responsive web interfaces.', 'Tailwind CSS', 'Primary', 12),
+  ('DATABASE & INFRA', 'OPS-03', 'Relational schemas, auth, containers, and deployment.', 'PostgreSQL', 'Primary', 13),
+  ('DATABASE & INFRA', 'OPS-03', 'Relational schemas, auth, containers, and deployment.', 'MySQL', 'Production', 14),
+  ('DATABASE & INFRA', 'OPS-03', 'Relational schemas, auth, containers, and deployment.', 'SQLite', 'Production', 15),
+  ('DATABASE & INFRA', 'OPS-03', 'Relational schemas, auth, containers, and deployment.', 'Supabase', 'Production', 16),
+  ('DATABASE & INFRA', 'OPS-03', 'Relational schemas, auth, containers, and deployment.', 'Docker', 'Working', 17),
+  ('DATABASE & INFRA', 'OPS-03', 'Relational schemas, auth, containers, and deployment.', 'Git / GitHub', 'Primary', 18),
+  ('DATA & APPLIED AI', 'ML-04', 'Data wrangling, LLM integration, and applied ML.', 'Gemini API', 'Production', 19),
+  ('DATA & APPLIED AI', 'ML-04', 'Data wrangling, LLM integration, and applied ML.', 'Pandas / NumPy', 'Working', 20),
+  ('DATA & APPLIED AI', 'ML-04', 'Data wrangling, LLM integration, and applied ML.', 'Scikit-learn', 'Working', 21),
+  ('DATA & APPLIED AI', 'ML-04', 'Data wrangling, LLM integration, and applied ML.', 'Matplotlib', 'Working', 22),
+  ('DATA & APPLIED AI', 'ML-04', 'Data wrangling, LLM integration, and applied ML.', 'Jupyter', 'Working', 23)
+) as v(category, category_code, subtitle, name, level, sort_order)
+where not exists (select 1 from public.skills);

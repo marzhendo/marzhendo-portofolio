@@ -1,0 +1,659 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/admin.css';
+import { getAdminSession } from '../../lib/supabase';
+import { getPortfolioData } from '../../lib/cms';
+
+const session = await getAdminSession(Astro.cookies);
+if (!session) {
+  return Astro.redirect('/admin/login');
+}
+
+const data = await getPortfolioData();
+const { profile, projects, organizations, skills, source } = data;
+---
+
+<BaseLayout title="Admin CMS — MARZHENDO.DEV" theme="admin">
+  <div class="admin-shell">
+    <header class="admin-topbar">
+      <a href="/admin" class="admin-brand">
+        <span class="admin-brand-tag">CMS</span>
+        <span>MARZHENDO.DEV // TERMINAL</span>
+      </a>
+
+      <div class="admin-topbar-actions">
+        <span class="admin-user-email">{session.user.email}</span>
+        <a href="/" target="_blank" rel="noopener" class="btn-sm" style="text-decoration: none; display: inline-flex; align-items: center;">
+          VIEW SITE &#8599;
+        </a>
+        <button type="button" id="logout-btn" class="btn-sm danger">LOGOUT</button>
+      </div>
+    </header>
+
+    <main id="main-content" class="admin-main">
+      {source === 'seed' && (
+        <div class="admin-banner">
+          <span>
+            <strong>Notice:</strong> Connected to Auth, but database tables appear empty or not yet initialized. Run <code>supabase/schema.sql</code> in Supabase SQL Editor so changes persist.
+          </span>
+        </div>
+      )}
+
+      <div class="admin-tabs" role="tablist" aria-label="CMS Sections">
+        <button type="button" class="admin-tab is-active" data-tab="projects" role="tab" aria-selected="true">
+          01 // PROJECTS ({projects.length})
+        </button>
+        <button type="button" class="admin-tab" data-tab="organizations" role="tab" aria-selected="false">
+          02 // ORGANIZATIONS ({organizations.length})
+        </button>
+        <button type="button" class="admin-tab" data-tab="skills" role="tab" aria-selected="false">
+          03 // TECH STACK ({skills.length})
+        </button>
+        <button type="button" class="admin-tab" data-tab="profile" role="tab" aria-selected="false">
+          04 // PROFILE &amp; CONTACT
+        </button>
+      </div>
+
+      <!-- TAB 1: PROJECTS -->
+      <section class="admin-panel is-active" data-panel="projects">
+        <div class="admin-grid-2">
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span id="project-form-heading">ADD NEW PROJECT</span>
+              <button type="button" class="btn-sm" id="project-reset-btn">CLEAR</button>
+            </div>
+
+            <form id="project-form">
+              <input type="hidden" name="id" id="proj-id" />
+              <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label" for="proj-title">Title *</label>
+                  <input class="form-input" id="proj-title" name="title" required placeholder="e.g. VaultKey" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="proj-slug">URL Slug *</label>
+                  <input class="form-input" id="proj-slug" name="slug" required placeholder="vaultkey" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="proj-category">Category</label>
+                  <input class="form-input" id="proj-category" name="category" value="WEB APPLICATION" placeholder="AI / BACKEND" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="proj-year">Year</label>
+                  <input class="form-input" id="proj-year" name="year" value="2026" />
+                </div>
+                <div class="form-field full">
+                  <label class="form-label" for="proj-desc">Description *</label>
+                  <textarea class="form-textarea" id="proj-desc" name="description" required placeholder="Concrete summary of what it does and how it was built."></textarea>
+                </div>
+                <div class="form-field full">
+                  <label class="form-label" for="proj-stack">Tech Stack (comma separated)</label>
+                  <input class="form-input" id="proj-stack" name="stack" placeholder="Go, Wails v2, React, PostgreSQL" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="proj-demo-type">Demo Type</label>
+                  <select class="form-select" id="proj-demo-type" name="demo_type">
+                    <option value="showcase-only">Screenshots Showcase</option>
+                    <option value="live-embed">Live Iframe Embed</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="proj-order">Sort Order</label>
+                  <input class="form-input" id="proj-order" name="sort_order" type="number" value={projects.length + 1} />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="proj-demo-url">Live Demo URL</label>
+                  <input class="form-input" id="proj-demo-url" name="demo_url" type="url" placeholder="https://..." />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="proj-repo-url">GitHub Repo URL</label>
+                  <input class="form-input" id="proj-repo-url" name="repo_url" type="url" placeholder="https://github.com/..." />
+                </div>
+                <div class="form-field full">
+                  <label class="form-label" for="proj-screenshots">Screenshot URLs (one per line)</label>
+                  <textarea class="form-textarea" id="proj-screenshots" name="screenshots" placeholder="/screenshots/... or uploaded URL"></textarea>
+                  <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap;">
+                    <input type="file" id="proj-file-upload" accept="image/*" style="font-size: 13px; color: var(--dark-ink-2);" />
+                    <button type="button" id="proj-upload-btn" class="btn-sm">UPLOAD IMAGE &rarr;</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-signal">Save Project</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>EXISTING PROJECTS ({projects.length})</span>
+            </div>
+            <div class="cms-list">
+              {projects.map((p) => (
+                <div class="cms-item">
+                  <div>
+                    <p class="cms-item-title">{p.title}</p>
+                    <p class="cms-item-meta">/{p.slug} · {p.category} · {p.year} · #{p.sort_order}</p>
+                  </div>
+                  <div class="cms-item-actions">
+                    <button
+                      type="button"
+                      class="btn-sm"
+                      data-edit-project={JSON.stringify(p)}
+                    >
+                      EDIT
+                    </button>
+                    {p.id && !p.id.startsWith('seed-') && (
+                      <button type="button" class="btn-sm danger" data-delete-project={p.id}>
+                        DEL
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ORGANIZATIONS -->
+      <section class="admin-panel" data-panel="organizations">
+        <div class="admin-grid-2">
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span id="org-form-heading">ADD ORGANIZATIONAL ROLE</span>
+              <button type="button" class="btn-sm" id="org-reset-btn">CLEAR</button>
+            </div>
+
+            <form id="org-form">
+              <input type="hidden" name="id" id="org-id" />
+              <div class="form-grid">
+                <div class="form-field full">
+                  <label class="form-label" for="org-name">Organization *</label>
+                  <input class="form-input" id="org-name" name="organization" required placeholder="e.g. Himpunan Mahasiswa Informatika (HMIF)" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="org-role">Role / Position *</label>
+                  <input class="form-input" id="org-role" name="role" required placeholder="e.g. Head of Technology Division" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="org-division">Division / Campus</label>
+                  <input class="form-input" id="org-division" name="division" placeholder="Telkom University Purwokerto" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="org-period">Period</label>
+                  <input class="form-input" id="org-period" name="period" placeholder="2025 — PRESENT" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="org-location">Location</label>
+                  <input class="form-input" id="org-location" name="location" placeholder="Purwokerto, ID" />
+                </div>
+                <div class="form-field full">
+                  <label class="form-label" for="org-summary">Summary</label>
+                  <textarea class="form-textarea" id="org-summary" name="summary" placeholder="What you owned and shipped in this role."></textarea>
+                </div>
+                <div class="form-field full">
+                  <label class="form-label" for="org-highlights">Highlights (one bullet per line)</label>
+                  <textarea class="form-textarea" id="org-highlights" name="highlights" placeholder="Built internal ERP used by 60+ active members"></textarea>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="org-order">Sort Order</label>
+                  <input class="form-input" id="org-order" name="sort_order" type="number" value={organizations.length + 1} />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn-signal">Save Experience</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>EXISTING ROLES ({organizations.length})</span>
+            </div>
+            <div class="cms-list">
+              {organizations.map((o) => (
+                <div class="cms-item">
+                  <div>
+                    <p class="cms-item-title">{o.role}</p>
+                    <p class="cms-item-meta">{o.organization} · {o.period}</p>
+                  </div>
+                  <div class="cms-item-actions">
+                    <button type="button" class="btn-sm" data-edit-org={JSON.stringify(o)}>EDIT</button>
+                    {o.id && !o.id.startsWith('org-') && (
+                      <button type="button" class="btn-sm danger" data-delete-org={o.id}>DEL</button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TECH STACK -->
+      <section class="admin-panel" data-panel="skills">
+        <div class="admin-grid-2">
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span id="skill-form-heading">ADD SKILL / TOOL</span>
+              <button type="button" class="btn-sm" id="skill-reset-btn">CLEAR</button>
+            </div>
+
+            <form id="skill-form">
+              <input type="hidden" name="id" id="skill-id" />
+              <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label" for="skill-name">Tool / Technology *</label>
+                  <input class="form-input" id="skill-name" name="name" required placeholder="e.g. Go / Golang" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="skill-level">Level</label>
+                  <select class="form-select" id="skill-level" name="level">
+                    <option value="Primary">Primary</option>
+                    <option value="Production">Production</option>
+                    <option value="Working">Working</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="skill-category">Category *</label>
+                  <input class="form-input" id="skill-category" name="category" required value="BACKEND & SYSTEMS" placeholder="BACKEND & SYSTEMS" />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="skill-code">Category Code</label>
+                  <input class="form-input" id="skill-code" name="category_code" value="SYS-01" placeholder="SYS-01" />
+                </div>
+                <div class="form-field full">
+                  <label class="form-label" for="skill-subtitle">Category Subtitle</label>
+                  <input class="form-input" id="skill-subtitle" name="subtitle" placeholder="Primary stack used in production APIs and services." />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="skill-order">Sort Order</label>
+                  <input class="form-input" id="skill-order" name="sort_order" type="number" value={skills.length + 1} />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn-signal">Save Skill</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>STACK MODULES ({skills.length})</span>
+            </div>
+            <div class="cms-list" style="max-height: 560px; overflow-y: auto; overscroll-behavior: contain;">
+              {skills.map((s) => (
+                <div class="cms-item">
+                  <div>
+                    <p class="cms-item-title">{s.name}</p>
+                    <p class="cms-item-meta">{s.category_code} · {s.category} · {s.level}</p>
+                  </div>
+                  <div class="cms-item-actions">
+                    <button type="button" class="btn-sm" data-edit-skill={JSON.stringify(s)}>EDIT</button>
+                    {s.id && !s.id.startsWith('sk-') && (
+                      <button type="button" class="btn-sm danger" data-delete-skill={s.id}>DEL</button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PROFILE & CONTACT -->
+      <section class="admin-panel" data-panel="profile">
+        <div class="admin-card" style="max-width: 820px;">
+          <div class="admin-card-title">
+            <span>OPERATOR PROFILE &amp; CONTACT</span>
+          </div>
+
+          <form id="profile-form">
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form-label" for="prof-name">Full Name</label>
+                <input class="form-input" id="prof-name" name="full_name" required value={profile.full_name} />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-codename">Brand / Codename</label>
+                <input class="form-input" id="prof-codename" name="codename" value={profile.codename} />
+              </div>
+              <div class="form-field full">
+                <label class="form-label" for="prof-eyebrow">Eyebrow Metadata</label>
+                <input class="form-input" id="prof-eyebrow" name="eyebrow" value={profile.eyebrow} />
+              </div>
+              <div class="form-field full">
+                <label class="form-label" for="prof-headline">Lead Headline</label>
+                <input class="form-input" id="prof-headline" name="headline" value={profile.headline} />
+              </div>
+              <div class="form-field full">
+                <label class="form-label" for="prof-bio">Bio</label>
+                <textarea class="form-textarea" id="prof-bio" name="bio">{profile.bio}</textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-location">Location</label>
+                <input class="form-input" id="prof-location" name="location" value={profile.location} />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-timezone">Timezone</label>
+                <input class="form-input" id="prof-timezone" name="timezone" value={profile.timezone} />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-status">Status Badge</label>
+                <input class="form-input" id="prof-status" name="status_badge" value={profile.status_badge} />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-email">Email</label>
+                <input class="form-input" id="prof-email" name="email" type="email" value={profile.email} />
+              </div>
+              <div class="form-field full">
+                <label class="form-label" for="prof-avail">Availability Note (Contact Section)</label>
+                <input class="form-input" id="prof-avail" name="availability_note" value={profile.availability_note} />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-photo">Portrait Photo URL</label>
+                <input class="form-input" id="prof-photo" name="photo_url" value={profile.photo_url} />
+                <div style="display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap;">
+                  <input type="file" id="prof-photo-file" accept="image/*" style="font-size: 12px; color: var(--dark-ink-2);" />
+                  <button type="button" id="prof-photo-upload" class="btn-sm">UPLOAD PHOTO</button>
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-cv">CV PDF URL</label>
+                <input class="form-input" id="prof-cv" name="cv_url" value={profile.cv_url} />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-github">GitHub URL</label>
+                <input class="form-input" id="prof-github" name="github_url" value={profile.github_url} />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-linkedin">LinkedIn URL</label>
+                <input class="form-input" id="prof-linkedin" name="linkedin_url" value={profile.linkedin_url} />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-wa">WhatsApp Number (digits only, e.g. 62851...)</label>
+                <input class="form-input" id="prof-wa" name="whatsapp_number" value={profile.whatsapp_number} />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-signal">Update Profile</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast-bar" role="status" aria-live="polite"></div>
+</BaseLayout>
+
+<script>
+  const toastEl = document.getElementById('toast');
+  let toastTimer: number | undefined;
+
+  function showToast(msg: string, isError = false) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('is-error', isError);
+    toastEl.classList.add('is-visible');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove('is-visible'), 3200);
+  }
+
+  // Tabs
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.admin-tab');
+  const panels = document.querySelectorAll<HTMLElement>('.admin-panel');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      panels.forEach((p) => p.classList.toggle('is-active', p.dataset.panel === target));
+    });
+  });
+
+  // Logout
+  document.getElementById('logout-btn')?.addEventListener('click', async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    window.location.href = '/admin/login';
+  });
+
+  // Helper: upload media
+  async function uploadFile(file: File, folder: string): Promise<string | null> {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('folder', folder);
+    const res = await fetch('/api/cms/upload', { method: 'POST', body: fd });
+    const json = await res.json();
+    if (!res.ok) {
+      showToast(json.error || 'Upload failed', true);
+      return null;
+    }
+    showToast('File uploaded to Supabase Storage');
+    return json.url;
+  }
+
+  // Auto-slug from project title when creating new
+  const projTitle = document.getElementById('proj-title') as HTMLInputElement | null;
+  const projSlug = document.getElementById('proj-slug') as HTMLInputElement | null;
+  const projId = document.getElementById('proj-id') as HTMLInputElement | null;
+
+  projTitle?.addEventListener('input', () => {
+    if (projId && !projId.value && projSlug) {
+      projSlug.value = projTitle.value
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+    }
+  });
+
+  // Project Screenshot Upload
+  document.getElementById('proj-upload-btn')?.addEventListener('click', async () => {
+    const input = document.getElementById('proj-file-upload') as HTMLInputElement | null;
+    const textarea = document.getElementById('proj-screenshots') as HTMLTextAreaElement | null;
+    if (!input?.files?.[0]) return showToast('Select an image file first', true);
+    const url = await uploadFile(input.files[0], 'projects');
+    if (url && textarea) {
+      textarea.value = textarea.value.trim() ? `${textarea.value.trim()}\n${url}` : url;
+      input.value = '';
+    }
+  });
+
+  // Profile Photo Upload
+  document.getElementById('prof-photo-upload')?.addEventListener('click', async () => {
+    const input = document.getElementById('prof-photo-file') as HTMLInputElement | null;
+    const urlInput = document.getElementById('prof-photo') as HTMLInputElement | null;
+    if (!input?.files?.[0]) return showToast('Select a portrait image first', true);
+    const url = await uploadFile(input.files[0], 'profile');
+    if (url && urlInput) {
+      urlInput.value = url;
+      input.value = '';
+    }
+  });
+
+  // Project Form Submit
+  const projectForm = document.getElementById('project-form') as HTMLFormElement | null;
+  projectForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(projectForm);
+    const payload = Object.fromEntries(fd.entries());
+    const res = await fetch('/api/cms/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) return showToast(json.error || 'Failed to save project', true);
+    showToast('Project saved. Reloading...');
+    window.setTimeout(() => window.location.reload(), 600);
+  });
+
+  document.getElementById('project-reset-btn')?.addEventListener('click', () => {
+    projectForm?.reset();
+    if (projId) projId.value = '';
+    const heading = document.getElementById('project-form-heading');
+    if (heading) heading.textContent = 'ADD NEW PROJECT';
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-edit-project]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = JSON.parse(btn.dataset.editProject || '{}');
+      (document.getElementById('proj-id') as HTMLInputElement).value = p.id && !String(p.id).startsWith('seed-') ? p.id : '';
+      (document.getElementById('proj-title') as HTMLInputElement).value = p.title || '';
+      (document.getElementById('proj-slug') as HTMLInputElement).value = p.slug || '';
+      (document.getElementById('proj-category') as HTMLInputElement).value = p.category || '';
+      (document.getElementById('proj-year') as HTMLInputElement).value = p.year || '2026';
+      (document.getElementById('proj-desc') as HTMLTextAreaElement).value = p.description || '';
+      (document.getElementById('proj-stack') as HTMLInputElement).value = (p.stack || []).join(', ');
+      (document.getElementById('proj-demo-type') as HTMLSelectElement).value = p.demo_type || 'showcase-only';
+      (document.getElementById('proj-demo-url') as HTMLInputElement).value = p.demo_url || '';
+      (document.getElementById('proj-repo-url') as HTMLInputElement).value = p.repo_url || '';
+      (document.getElementById('proj-screenshots') as HTMLTextAreaElement).value = (p.screenshots || []).join('\n');
+      (document.getElementById('proj-order') as HTMLInputElement).value = String(p.sort_order ?? 0);
+      const heading = document.getElementById('project-form-heading');
+      if (heading) heading.textContent = `EDITING // ${p.title}`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-delete-project]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Delete this project permanently?')) return;
+      const res = await fetch('/api/cms/projects', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: btn.dataset.deleteProject }),
+      });
+      if (!res.ok) return showToast('Delete failed', true);
+      showToast('Project deleted');
+      window.setTimeout(() => window.location.reload(), 500);
+    });
+  });
+
+  // Organization Form
+  const orgForm = document.getElementById('org-form') as HTMLFormElement | null;
+  orgForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = Object.fromEntries(new FormData(orgForm).entries());
+    const res = await fetch('/api/cms/organizations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) return showToast(json.error || 'Failed to save experience', true);
+    showToast('Experience saved. Reloading...');
+    window.setTimeout(() => window.location.reload(), 600);
+  });
+
+  document.getElementById('org-reset-btn')?.addEventListener('click', () => {
+    orgForm?.reset();
+    (document.getElementById('org-id') as HTMLInputElement).value = '';
+    const heading = document.getElementById('org-form-heading');
+    if (heading) heading.textContent = 'ADD ORGANIZATIONAL ROLE';
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-edit-org]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const o = JSON.parse(btn.dataset.editOrg || '{}');
+      (document.getElementById('org-id') as HTMLInputElement).value = o.id && !String(o.id).startsWith('org-') ? o.id : '';
+      (document.getElementById('org-name') as HTMLInputElement).value = o.organization || '';
+      (document.getElementById('org-role') as HTMLInputElement).value = o.role || '';
+      (document.getElementById('org-division') as HTMLInputElement).value = o.division || '';
+      (document.getElementById('org-period') as HTMLInputElement).value = o.period || '';
+      (document.getElementById('org-location') as HTMLInputElement).value = o.location || '';
+      (document.getElementById('org-summary') as HTMLTextAreaElement).value = o.summary || '';
+      (document.getElementById('org-highlights') as HTMLTextAreaElement).value = (o.highlights || []).join('\n');
+      (document.getElementById('org-order') as HTMLInputElement).value = String(o.sort_order ?? 0);
+      const heading = document.getElementById('org-form-heading');
+      if (heading) heading.textContent = `EDITING // ${o.role}`;
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-delete-org]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Delete this organizational role?')) return;
+      const res = await fetch('/api/cms/organizations', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: btn.dataset.deleteOrg }),
+      });
+      if (!res.ok) return showToast('Delete failed', true);
+      showToast('Role deleted');
+      window.setTimeout(() => window.location.reload(), 500);
+    });
+  });
+
+  // Skill Form
+  const skillForm = document.getElementById('skill-form') as HTMLFormElement | null;
+  skillForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = Object.fromEntries(new FormData(skillForm).entries());
+    const res = await fetch('/api/cms/skills', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) return showToast(json.error || 'Failed to save skill', true);
+    showToast('Skill saved. Reloading...');
+    window.setTimeout(() => window.location.reload(), 600);
+  });
+
+  document.getElementById('skill-reset-btn')?.addEventListener('click', () => {
+    skillForm?.reset();
+    (document.getElementById('skill-id') as HTMLInputElement).value = '';
+    const heading = document.getElementById('skill-form-heading');
+    if (heading) heading.textContent = 'ADD SKILL / TOOL';
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-edit-skill]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const s = JSON.parse(btn.dataset.editSkill || '{}');
+      (document.getElementById('skill-id') as HTMLInputElement).value = s.id && !String(s.id).startsWith('sk-') ? s.id : '';
+      (document.getElementById('skill-name') as HTMLInputElement).value = s.name || '';
+      (document.getElementById('skill-level') as HTMLSelectElement).value = s.level || 'Production';
+      (document.getElementById('skill-category') as HTMLInputElement).value = s.category || '';
+      (document.getElementById('skill-code') as HTMLInputElement).value = s.category_code || '';
+      (document.getElementById('skill-subtitle') as HTMLInputElement).value = s.subtitle || '';
+      (document.getElementById('skill-order') as HTMLInputElement).value = String(s.sort_order ?? 0);
+      const heading = document.getElementById('skill-form-heading');
+      if (heading) heading.textContent = `EDITING // ${s.name}`;
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-delete-skill]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Delete this skill?')) return;
+      const res = await fetch('/api/cms/skills', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: btn.dataset.deleteSkill }),
+      });
+      if (!res.ok) return showToast('Delete failed', true);
+      showToast('Skill deleted');
+      window.setTimeout(() => window.location.reload(), 500);
+    });
+  });
+
+  // Profile Form
+  const profileForm = document.getElementById('profile-form') as HTMLFormElement | null;
+  profileForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = Object.fromEntries(new FormData(profileForm).entries());
+    const res = await fetch('/api/cms/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) return showToast(json.error || 'Failed to update profile', true);
+    showToast('Profile updated');
+  });
+</script>
