@@ -1,0 +1,286 @@
+---
+import type { Profile } from '../lib/types';
+
+interface Props {
+  profile: Profile;
+}
+
+const { profile } = Astro.props;
+const isCustomPhoto =
+  Boolean(profile.photo_url) &&
+  profile.photo_url !== '/src/marzhendo-cutout.png' &&
+  profile.photo_url !== '/src/photo.jpg';
+
+const modes = [
+  {
+    key: 'civ',
+    idx: '01',
+    tabLabel: '01 CIV',
+    dossierLabel: 'OP-DOSSIER // 01',
+    subLabel: 'BACKEND · DESKTOP · APPLIED AI',
+    src: '/src/marzhendo-cutout.png',
+    alt: `${profile.full_name} — Civilian attire`,
+  },
+  {
+    key: 'field',
+    idx: '02',
+    tabLabel: '02 FIELD',
+    dossierLabel: 'OP-DOSSIER // 02',
+    subLabel: 'RHODES TACTICAL // FIELD KIT',
+    src: '/src/marzhendo-field.png',
+    alt: `${profile.full_name} — Rhodes Island tactical jacket`,
+  },
+  {
+    key: 'doc',
+    idx: '03',
+    tabLabel: '03 DOC',
+    dossierLabel: 'OP-DOSSIER // 03',
+    subLabel: 'OPERATOR // CLASSIFIED VISOR',
+    src: '/src/marzhendo-doctor.png',
+    alt: `${profile.full_name} — Tactical hood and visor mode`,
+  },
+];
+---
+
+<aside class="hud-frame dossier-card" id="operator-dossier" aria-label="Operator profile dossier">
+  <div class="dossier-header">
+    <span class="dossier-id t-text-soft" id="dossier-id-label">OP-DOSSIER // 01</span>
+    <span class="dossier-code tabular">ID: MGS-2026</span>
+  </div>
+
+  {isCustomPhoto ? (
+    <div class="dossier-photo-wrap">
+      <span class="dossier-bg-watermark" aria-hidden="true">01</span>
+      <img
+        src={profile.photo_url}
+        alt={`Portrait of ${profile.full_name}`}
+        class="dossier-photo dossier-photo-cutout"
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+  ) : (
+    <>
+      <div class="dossier-photo-wrap dossier-stage" id="dossier-stage">
+        <span class="dossier-bg-watermark t-text-soft" id="dossier-watermark" aria-hidden="true">01</span>
+        <span class="dossier-scanline" id="dossier-scanline" aria-hidden="true"></span>
+
+        {modes.map((m, i) => (
+          <img
+            src={m.src}
+            alt={m.alt}
+            data-mode-img={m.key}
+            class={`dossier-photo dossier-photo-cutout dossier-layer ${i === 0 ? 'is-active' : ''}`}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        ))}
+      </div>
+
+      <div class="t-tabs dossier-tabs" id="dossier-tabs" role="tablist" aria-label="Operator dossier appearance mode">
+        <span class="t-tabs-pill" aria-hidden="true"></span>
+        {modes.map((m, i) => (
+          <button
+            type="button"
+            class="t-tab dossier-tab"
+            role="tab"
+            aria-selected={i === 0 ? 'true' : 'false'}
+            data-dossier-idx={i}
+            data-dossier-label={m.dossierLabel}
+            data-sub-label={m.subLabel}
+            data-watermark={m.idx}
+          >
+            {m.tabLabel}
+          </button>
+        ))}
+      </div>
+    </>
+  )}
+
+  <div class="dossier-footer">
+    <div>
+      <p class="dossier-meta-name">{profile.full_name}</p>
+      <p class="dossier-meta-sub t-text-soft" id="dossier-sub-label">BACKEND · DESKTOP · APPLIED AI</p>
+    </div>
+    <div class="dossier-calibration" aria-hidden="true">
+      <span class="cal-bar c1"></span>
+      <span class="cal-bar c2"></span>
+      <span class="cal-bar c3"></span>
+    </div>
+  </div>
+</aside>
+
+{!isCustomPhoto && (
+  <script>
+    const dossierCard = document.getElementById('operator-dossier');
+    const stage = document.getElementById('dossier-stage');
+    const scanline = document.getElementById('dossier-scanline');
+    const tabBar = document.getElementById('dossier-tabs');
+    const pill = tabBar?.querySelector<HTMLElement>('.t-tabs-pill');
+    const tabs = tabBar ? Array.from(tabBar.querySelectorAll<HTMLButtonElement>('.dossier-tab')) : [];
+    const layers = stage ? Array.from(stage.querySelectorAll<HTMLImageElement>('.dossier-layer')) : [];
+    const idLabel = document.getElementById('dossier-id-label');
+    const subLabel = document.getElementById('dossier-sub-label');
+    const watermarkEl = document.getElementById('dossier-watermark');
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const msVal = (name: string, fallback: number) => {
+      const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+      return Number.isFinite(v) ? v : fallback;
+    };
+
+    // 34-text-swap-soft helper (transitions-dev)
+    function softSwap(el: HTMLElement | null, next: string) {
+      if (!el) return;
+      if (prefersReduced) {
+        el.textContent = next;
+        return;
+      }
+      const prev = el.dataset.text ?? el.textContent ?? '';
+      if (prev === next) return;
+      el.dataset.text = next;
+      const timerAttr = Number(el.dataset.softTimer || 0);
+      if (timerAttr) window.clearTimeout(timerAttr);
+
+      const out = document.createElement('span');
+      out.className = 't-text-soft-old';
+      out.setAttribute('aria-hidden', 'true');
+      out.textContent = prev;
+
+      const inn = document.createElement('span');
+      inn.className = 't-text-soft-new';
+      inn.textContent = next;
+
+      const w0 = el.getBoundingClientRect().width;
+      el.classList.remove('is-swapping');
+      el.replaceChildren(out, inn);
+      const w1 = inn.getBoundingClientRect().width;
+      el.style.width = `${w0}px`;
+      void el.offsetWidth;
+      el.classList.add('is-swapping');
+      el.style.width = `${w1}px`;
+
+      const dur = Math.max(msVal('--text-soft-dur', 200), msVal('--text-soft-resize-dur', 240)) + 40;
+      const tid = window.setTimeout(() => {
+        el.classList.remove('is-swapping');
+        el.style.removeProperty('width');
+        el.textContent = next;
+      }, dur);
+      el.dataset.softTimer = String(tid);
+    }
+
+    // 16-tabs-sliding pill placement
+    function moveDossierPill(tab: HTMLButtonElement | undefined, animate: boolean) {
+      if (!pill || !tab) return;
+      if (!animate || prefersReduced) {
+        const prev = pill.style.transition;
+        pill.style.transition = 'none';
+        pill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+        pill.style.width = `${tab.offsetWidth}px`;
+        pill.style.height = `${tab.offsetHeight}px`;
+        void pill.offsetWidth;
+        pill.style.transition = prev;
+      } else {
+        pill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+        pill.style.width = `${tab.offsetWidth}px`;
+        pill.style.height = `${tab.offsetHeight}px`;
+      }
+    }
+
+    let currentIdx = 0;
+    let userLocked = false;
+    let autoTimer: number | undefined;
+    let isHoveredOrFocused = false;
+    let isVisible = true;
+    let wipeTimer: number | undefined;
+
+    function switchMode(nextIdx: number, isManual: boolean) {
+      if (nextIdx === currentIdx || !tabs[nextIdx] || !layers[nextIdx]) return;
+      if (isManual) {
+        userLocked = true;
+        if (autoTimer) window.clearInterval(autoTimer);
+      }
+
+      const prevLayer = layers[currentIdx];
+      const nextLayer = layers[nextIdx];
+      currentIdx = nextIdx;
+
+      // Update tabs
+      tabs.forEach((t, i) => t.setAttribute('aria-selected', i === nextIdx ? 'true' : 'false'));
+      moveDossierPill(tabs[nextIdx], true);
+
+      // Update soft-swap metadata labels
+      const activeTab = tabs[nextIdx];
+      softSwap(idLabel, activeTab.dataset.dossierLabel || 'OP-DOSSIER // 01');
+      softSwap(subLabel, activeTab.dataset.subLabel || '');
+      if (watermarkEl) {
+        watermarkEl.textContent = activeTab.dataset.watermark || '01';
+      }
+
+      if (prefersReduced) {
+        layers.forEach((l, i) => {
+          l.classList.remove('is-leaving', 'is-entering');
+          l.classList.toggle('is-active', i === nextIdx);
+        });
+        return;
+      }
+
+      // Reset prior wipe classes
+      window.clearTimeout(wipeTimer);
+      layers.forEach((l) => {
+        if (l !== prevLayer && l !== nextLayer) {
+          l.classList.remove('is-active', 'is-leaving', 'is-entering');
+        }
+      });
+
+      prevLayer.classList.remove('is-active', 'is-entering');
+      prevLayer.classList.add('is-leaving');
+
+      nextLayer.classList.remove('is-leaving', 'is-active');
+      nextLayer.classList.add('is-entering');
+      void nextLayer.offsetWidth;
+      nextLayer.classList.add('is-active');
+
+      // Fire tactical Signal Yellow scanline sweep
+      if (scanline) {
+        scanline.classList.remove('is-sweeping');
+        void scanline.offsetWidth;
+        scanline.classList.add('is-sweeping');
+      }
+
+      wipeTimer = window.setTimeout(() => {
+        prevLayer.classList.remove('is-leaving');
+        nextLayer.classList.remove('is-entering');
+        scanline?.classList.remove('is-sweeping');
+      }, 460);
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => switchMode(idx, true));
+    });
+
+    if (tabBar && tabs.length > 0) {
+      requestAnimationFrame(() => moveDossierPill(tabs[0], false));
+      window.addEventListener('resize', () => moveDossierPill(tabs[currentIdx], false));
+    }
+
+    // Auto-cycle slowly every 5s when visible & untouched; stop forever once user clicks
+    if (!prefersReduced && dossierCard && tabs.length > 1) {
+      dossierCard.addEventListener('pointerenter', () => { isHoveredOrFocused = true; });
+      dossierCard.addEventListener('pointerleave', () => { isHoveredOrFocused = false; });
+      dossierCard.addEventListener('focusin', () => { isHoveredOrFocused = true; });
+      dossierCard.addEventListener('focusout', () => { isHoveredOrFocused = false; });
+
+      const io = new IntersectionObserver(
+        (entries) => { isVisible = entries[0]?.isIntersecting ?? false; },
+        { threshold: 0.2 }
+      );
+      io.observe(dossierCard);
+
+      autoTimer = window.setInterval(() => {
+        if (userLocked || isHoveredOrFocused || !isVisible) return;
+        switchMode((currentIdx + 1) % tabs.length, false);
+      }, 5000);
+    }
+  </script>
+)}

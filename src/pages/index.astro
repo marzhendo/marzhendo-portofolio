@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TalosHeroCanvas from '../components/TalosHeroCanvas.astro';
+import OperatorDossier from '../components/OperatorDossier.astro';
 import { getPortfolioData, groupSkillsByCategory } from '../lib/cms';
 
 const data = await getPortfolioData();
@@ -65,35 +66,7 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
           </div>
         </div>
 
-        <aside class="hud-frame dossier-card" aria-label="Operator profile dossier">
-          <div class="dossier-header">
-            <span class="dossier-id">OP-DOSSIER // 01</span>
-            <span class="dossier-code tabular">ID: MGS-2026</span>
-          </div>
-
-          <div class="dossier-photo-wrap">
-            <span class="dossier-bg-watermark" aria-hidden="true">01</span>
-            <img
-              src={profile.photo_url}
-              alt={`Portrait of ${profile.full_name}`}
-              class="dossier-photo dossier-photo-cutout"
-              loading="eager"
-              decoding="async"
-            />
-          </div>
-
-          <div class="dossier-footer">
-            <div>
-              <p class="dossier-meta-name">{profile.full_name}</p>
-              <p class="dossier-meta-sub">BACKEND · DESKTOP · APPLIED AI</p>
-            </div>
-            <div class="dossier-calibration" aria-hidden="true">
-              <span class="cal-bar c1"></span>
-              <span class="cal-bar c2"></span>
-              <span class="cal-bar c3"></span>
-            </div>
-          </div>
-        </aside>
+        <OperatorDossier profile={profile} />
       </div>
     </section>
 

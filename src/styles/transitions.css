@@ -56,6 +56,13 @@
   --shake-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --revert-hold: 3200ms;
   --revert-dur: 280ms;
+
+  /* 34-text-swap-soft */
+  --text-soft-dur: 200ms;
+  --text-soft-blur: 2px;
+  --text-soft-ease: ease-in-out;
+  --text-soft-resize-dur: 240ms;
+  --text-soft-resize-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ── 16. Tabs sliding (sharp 0px Endfield geometry) ── */
@@ -232,6 +239,36 @@
   100%    { transform: translateX(0); }
 }
 
+/* ── 34. Text swap soft (Dossier metadata) ── */
+.t-text-soft {
+  display: inline-grid;
+  justify-items: start;
+  transition: width var(--text-soft-resize-dur) var(--text-soft-resize-ease);
+}
+
+.t-text-soft > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition:
+    filter var(--text-soft-dur) var(--text-soft-ease),
+    opacity var(--text-soft-dur) var(--text-soft-ease);
+}
+
+.t-text-soft-new {
+  opacity: 0;
+  filter: blur(var(--text-soft-blur));
+}
+
+.t-text-soft.is-swapping .t-text-soft-old {
+  opacity: 0;
+  filter: blur(var(--text-soft-blur));
+}
+
+.t-text-soft.is-swapping .t-text-soft-new {
+  opacity: 1;
+  filter: blur(0);
+}
+
 /* ── Required Reduced-Motion Guards ── */
 @media (prefers-reduced-motion: reduce) {
   .t-tabs-pill,
@@ -239,7 +276,9 @@
   .t-stagger-line,
   .t-learn-chevron,
   .t-learn-arm,
-  .t-toast {
+  .t-toast,
+  .t-text-soft,
+  .t-text-soft > span {
     transition: none !important;
   }
   .t-stagger-line {
