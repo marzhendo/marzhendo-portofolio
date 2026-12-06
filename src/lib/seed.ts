@@ -85,6 +85,7 @@ export const seedProjects: Project[] = [
     screenshots: [
       '/screenshots/motorent-cloud/live_landing_clean.png',
       '/screenshots/motorent-cloud/live_customer_portal.png',
+      '/screenshots/motorent-cloud/live_team_profile.png',
       '/screenshots/motorent-cloud/live_admin_dashboard.png',
       '/screenshots/motorent-cloud/live_admin_catalog.png',
       '/screenshots/motorent-cloud/live_admin_rentals.png',
@@ -108,12 +109,9 @@ export const seedProjects: Project[] = [
     demo_url: null,
     screenshots: [
       '/screenshots/mini-ctf-generatics/screen_01_landing.png',
-      '/screenshots/mini-ctf-generatics/screen_02_arena.png',
-      '/screenshots/mini-ctf-generatics/screen_03_feedback.png',
-      '/screenshots/mini-ctf-generatics/screen_04_airdrop.png',
-      '/screenshots/mini-ctf-generatics/screen_05_frozen.png',
-      '/screenshots/mini-ctf-generatics/screen_06_endgame.png',
-      '/screenshots/mini-ctf-generatics/screen_07_projector.png',
+      '/screenshots/mini-ctf-generatics/screen_02_history.png',
+      '/screenshots/mini-ctf-generatics/screen_03_admin_gate.png',
+      '/screenshots/mini-ctf-generatics/screen_04_rules_modal.png',
     ],
     repo_url: 'https://github.com/marzhendo/mini-ctf-generatics',
     featured: true,
