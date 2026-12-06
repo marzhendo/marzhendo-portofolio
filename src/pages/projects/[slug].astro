@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
-import { getProjectBySlug } from '../../lib/cms';
+import { assetUrl, getProjectBySlug } from '../../lib/cms';
 
 const { slug } = Astro.params;
 const { project, profile } = await getProjectBySlug(slug || '');
@@ -80,7 +80,7 @@ if (!project) {
             <div class="gallery-viewport">
               <img
                 id="gallery-main"
-                src={project.screenshots[0]}
+                src={assetUrl(project.screenshots[0])}
                 alt={`${project.title} screenshot 1`}
               />
             </div>
@@ -100,17 +100,20 @@ if (!project) {
             )}
 
             <div class="gallery-thumbs" id="gallery-thumbs">
-              {project.screenshots.map((src, idx) => (
-                <button
-                  type="button"
-                  class={`gallery-thumb ${idx === 0 ? 'is-active' : ''}`}
-                  data-index={idx}
-                  data-src={src}
-                  aria-label={`View screenshot ${idx + 1}`}
-                >
-                  <img src={src} alt={`${project.title} thumbnail ${idx + 1}`} loading="lazy" />
-                </button>
-              ))}
+              {project.screenshots.map((src, idx) => {
+                const versioned = assetUrl(src);
+                return (
+                  <button
+                    type="button"
+                    class={`gallery-thumb ${idx === 0 ? 'is-active' : ''}`}
+                    data-index={idx}
+                    data-src={versioned}
+                    aria-label={`View screenshot ${idx + 1}`}
+                  >
+                    <img src={versioned} alt={`${project.title} thumbnail ${idx + 1}`} loading="lazy" />
+                  </button>
+                );
+              })}
             </div>
           </div>
         ) : (

@@ -4,7 +4,7 @@ import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TalosHeroCanvas from '../components/TalosHeroCanvas.astro';
 import OperatorDossier from '../components/OperatorDossier.astro';
-import { getPortfolioData, partitionSkillGroups } from '../lib/cms';
+import { assetUrl, getPortfolioData, partitionSkillGroups } from '../lib/cms';
 
 const data = await getPortfolioData();
 const { profile, projects, organizations, skills } = data;
@@ -100,7 +100,7 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
 
         <div class="projects-grid" id="projects-grid">
           {projects.map((project, index) => {
-            const cover = project.screenshots && project.screenshots.length > 0 ? project.screenshots[0] : null;
+            const cover = project.screenshots && project.screenshots.length > 0 ? assetUrl(project.screenshots[0]) : null;
             return (
               <article class="project-card" data-category={project.category}>
                 <a href={`/projects/${project.slug}`} class="project-card-media" aria-label={`Inspect ${project.title}`}>
@@ -265,92 +265,11 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
     <!-- 05 // CONTACT -->
     <section id="contact" class="section-band">
       <div class="wrap contact-grid">
-        <div>
+        <div class="contact-left-col">
           <p class="sec-kicker"><span class="tabular">05 //</span> DIRECT CONTACT</p>
           <h2 class="contact-headline">Start a technical conversation.</h2>
           <p class="contact-note">{profile.availability_note}</p>
 
-          <div class="hud-frame dispatch-box" data-email={profile.email} data-wa={profile.whatsapp_number}>
-            <div class="dispatch-head">
-              <span>DISPATCH TEMPLATE // QUICK BRIEF</span>
-              <span class="tabular">UTC+7</span>
-            </div>
-
-            <div class="t-tabs dispatch-tabs" id="contact-intent-tabs" role="tablist" aria-label="Message template preset">
-              <span class="t-tabs-pill" aria-hidden="true"></span>
-              <button type="button" class="t-tab dispatch-tab" role="tab" aria-selected="true" data-intent="internship">
-                01 INTERNSHIP
-              </button>
-              <button type="button" class="t-tab dispatch-tab" role="tab" aria-selected="false" data-intent="project">
-                02 PROJECT
-              </button>
-              <button type="button" class="t-tab dispatch-tab" role="tab" aria-selected="false" data-intent="collab">
-                03 COLLAB
-              </button>
-            </div>
-
-            <div class="dispatch-fields">
-              <div class="dispatch-field-row">
-                <div class="dispatch-field">
-                  <label for="dispatch-sender" class="dispatch-label">NAME / COMPANY</label>
-                  <input
-                    id="dispatch-sender"
-                    type="text"
-                    class="dispatch-input"
-                    placeholder="e.g. Nadia — Talent Acquisition at Acme"
-                    autocomplete="name"
-                  />
-                </div>
-                <div class="dispatch-field">
-                  <label for="dispatch-subject" class="dispatch-label">SUBJECT</label>
-                  <input
-                    id="dispatch-subject"
-                    type="text"
-                    class="dispatch-input"
-                    value="[Internship Inquiry] Software Engineering Role"
-                  />
-                </div>
-              </div>
-
-              <div class="dispatch-field">
-                <label for="dispatch-body" class="dispatch-label">MESSAGE BRIEF</label>
-                <textarea id="dispatch-body" class="dispatch-textarea" rows="4">Hi Marzhendo,
-
-We reviewed your portfolio and would like to discuss a Backend / Fullstack Software Engineering internship opportunity with our team. Let us know your availability for an introductory call.</textarea>
-              </div>
-            </div>
-
-            <div class="dispatch-actions">
-              <a
-                id="dispatch-mailto"
-                href={`mailto:${profile.email}`}
-                class="btn-signal t-learn"
-              >
-                Open in Email
-                <span class="t-learn-chevron" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
-                    <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
-                    <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
-                  </svg>
-                </span>
-              </a>
-              <a
-                id="dispatch-wa"
-                href={`https://wa.me/${profile.whatsapp_number}`}
-                target="_blank"
-                rel="noopener"
-                class="btn-outline"
-              >
-                WhatsApp &#8599;
-              </a>
-              <button type="button" id="dispatch-copy" class="btn-outline dispatch-copy-btn">
-                Copy Text
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="contact-right-col">
           <div class="contact-channels">
             <a href={`mailto:${profile.email}`} class="contact-row">
               <span class="contact-row-label">EMAIL</span>
@@ -373,12 +292,85 @@ We reviewed your portfolio and would like to discuss a Backend / Fullstack Softw
               <span class="contact-row-arr" aria-hidden="true">&#8599;</span>
             </a>
           </div>
+        </div>
 
-          <div class="contact-sla-bar">
-            <span class="contact-sla-label">DISPATCH NOTE</span>
-            <p class="contact-sla-text">
-              Pick a preset on the left or edit the brief directly—sending opens your local mail client or WhatsApp with the full message pre-filled.
-            </p>
+        <div class="hud-frame dispatch-box" data-email={profile.email} data-wa={profile.whatsapp_number}>
+          <div class="dispatch-head">
+            <span>DISPATCH TEMPLATE // QUICK BRIEF</span>
+            <span class="tabular">UTC+7</span>
+          </div>
+
+          <div class="t-tabs dispatch-tabs" id="contact-intent-tabs" role="tablist" aria-label="Message template preset">
+            <span class="t-tabs-pill" aria-hidden="true"></span>
+            <button type="button" class="t-tab dispatch-tab" role="tab" aria-selected="true" data-intent="internship">
+              01 INTERNSHIP
+            </button>
+            <button type="button" class="t-tab dispatch-tab" role="tab" aria-selected="false" data-intent="project">
+              02 PROJECT
+            </button>
+            <button type="button" class="t-tab dispatch-tab" role="tab" aria-selected="false" data-intent="collab">
+              03 COLLAB
+            </button>
+          </div>
+
+          <div class="dispatch-fields">
+            <div class="dispatch-field-row">
+              <div class="dispatch-field">
+                <label for="dispatch-sender" class="dispatch-label">NAME / COMPANY</label>
+                <input
+                  id="dispatch-sender"
+                  type="text"
+                  class="dispatch-input"
+                  placeholder="e.g. Nadia — HR / Recruiter"
+                  autocomplete="name"
+                />
+              </div>
+              <div class="dispatch-field">
+                <label for="dispatch-subject" class="dispatch-label">SUBJECT</label>
+                <input
+                  id="dispatch-subject"
+                  type="text"
+                  class="dispatch-input"
+                  value="[Internship Inquiry] Software Engineering Role"
+                />
+              </div>
+            </div>
+
+            <div class="dispatch-field">
+              <label for="dispatch-body" class="dispatch-label">MESSAGE BRIEF</label>
+              <textarea id="dispatch-body" class="dispatch-textarea" rows="5">Hi Marzhendo,
+
+We reviewed your portfolio and would like to discuss a Backend / Fullstack Software Engineering internship opportunity with our team. Let us know your availability for an introductory call.</textarea>
+            </div>
+          </div>
+
+          <div class="dispatch-actions">
+            <a
+              id="dispatch-mailto"
+              href={`mailto:${profile.email}`}
+              class="btn-signal t-learn"
+            >
+              Open in Email
+              <span class="t-learn-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+                  <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
+                  <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
+                </svg>
+              </span>
+            </a>
+            <a
+              id="dispatch-wa"
+              href={`https://wa.me/${profile.whatsapp_number}`}
+              target="_blank"
+              rel="noopener"
+              class="btn-outline"
+            >
+              WhatsApp &#8599;
+            </a>
+            <button type="button" id="dispatch-copy" class="btn-outline dispatch-copy-btn">
+              Copy Text
+            </button>
+            <span class="dispatch-hint">Pre-fills mail / WA</span>
           </div>
         </div>
       </div>

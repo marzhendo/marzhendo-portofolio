@@ -2,6 +2,14 @@ import { createPublicClient } from './supabase';
 import { seedOrganizations, seedProfile, seedProjects, seedSkills } from './seed';
 import type { Organization, PortfolioData, Profile, Project, SkillGroup, SkillItem } from './types';
 
+const SCREENSHOT_REV = '20261207';
+
+/** Appends a cache-busting revision token to local static screenshot URLs. */
+export function assetUrl(src: string): string {
+  if (!src.startsWith('/screenshots/') || src.includes('?')) return src;
+  return `${src}?v=${SCREENSHOT_REV}`;
+}
+
 export async function getPortfolioData(): Promise<PortfolioData> {
   const client = createPublicClient();
   if (!client) {
