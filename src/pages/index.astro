@@ -269,30 +269,117 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
           <p class="sec-kicker"><span class="tabular">05 //</span> DIRECT CONTACT</p>
           <h2 class="contact-headline">Start a technical conversation.</h2>
           <p class="contact-note">{profile.availability_note}</p>
-          <a href={`mailto:${profile.email}`} class="btn-signal">Send Email &rarr;</a>
+
+          <div class="hud-frame dispatch-box" data-email={profile.email} data-wa={profile.whatsapp_number}>
+            <div class="dispatch-head">
+              <span>DISPATCH TEMPLATE // QUICK BRIEF</span>
+              <span class="tabular">UTC+7</span>
+            </div>
+
+            <div class="t-tabs dispatch-tabs" id="contact-intent-tabs" role="tablist" aria-label="Message template preset">
+              <span class="t-tabs-pill" aria-hidden="true"></span>
+              <button type="button" class="t-tab dispatch-tab" role="tab" aria-selected="true" data-intent="internship">
+                01 INTERNSHIP
+              </button>
+              <button type="button" class="t-tab dispatch-tab" role="tab" aria-selected="false" data-intent="project">
+                02 PROJECT
+              </button>
+              <button type="button" class="t-tab dispatch-tab" role="tab" aria-selected="false" data-intent="collab">
+                03 COLLAB
+              </button>
+            </div>
+
+            <div class="dispatch-fields">
+              <div class="dispatch-field-row">
+                <div class="dispatch-field">
+                  <label for="dispatch-sender" class="dispatch-label">NAME / COMPANY</label>
+                  <input
+                    id="dispatch-sender"
+                    type="text"
+                    class="dispatch-input"
+                    placeholder="e.g. Nadia — Talent Acquisition at Acme"
+                    autocomplete="name"
+                  />
+                </div>
+                <div class="dispatch-field">
+                  <label for="dispatch-subject" class="dispatch-label">SUBJECT</label>
+                  <input
+                    id="dispatch-subject"
+                    type="text"
+                    class="dispatch-input"
+                    value="[Internship Inquiry] Software Engineering Role"
+                  />
+                </div>
+              </div>
+
+              <div class="dispatch-field">
+                <label for="dispatch-body" class="dispatch-label">MESSAGE BRIEF</label>
+                <textarea id="dispatch-body" class="dispatch-textarea" rows="4">Hi Marzhendo,
+
+We reviewed your portfolio and would like to discuss a Backend / Fullstack Software Engineering internship opportunity with our team. Let us know your availability for an introductory call.</textarea>
+              </div>
+            </div>
+
+            <div class="dispatch-actions">
+              <a
+                id="dispatch-mailto"
+                href={`mailto:${profile.email}`}
+                class="btn-signal t-learn"
+              >
+                Open in Email
+                <span class="t-learn-chevron" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+                    <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
+                    <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
+                  </svg>
+                </span>
+              </a>
+              <a
+                id="dispatch-wa"
+                href={`https://wa.me/${profile.whatsapp_number}`}
+                target="_blank"
+                rel="noopener"
+                class="btn-outline"
+              >
+                WhatsApp &#8599;
+              </a>
+              <button type="button" id="dispatch-copy" class="btn-outline dispatch-copy-btn">
+                Copy Text
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="contact-channels">
-          <a href={`mailto:${profile.email}`} class="contact-row">
-            <span class="contact-row-label">EMAIL</span>
-            <span class="contact-row-val">{profile.email}</span>
-            <span class="contact-row-arr" aria-hidden="true">&rarr;</span>
-          </a>
-          <a href={profile.github_url} target="_blank" rel="noopener" class="contact-row">
-            <span class="contact-row-label">GITHUB</span>
-            <span class="contact-row-val">{profile.github_url.replace(/^https?:\/\//, '')}</span>
-            <span class="contact-row-arr" aria-hidden="true">&#8599;</span>
-          </a>
-          <a href={profile.linkedin_url} target="_blank" rel="noopener" class="contact-row">
-            <span class="contact-row-label">LINKEDIN</span>
-            <span class="contact-row-val">{profile.linkedin_url.replace(/^https?:\/\//, '')}</span>
-            <span class="contact-row-arr" aria-hidden="true">&#8599;</span>
-          </a>
-          <a href={`https://wa.me/${profile.whatsapp_number}`} target="_blank" rel="noopener" class="contact-row">
-            <span class="contact-row-label">WHATSAPP</span>
-            <span class="contact-row-val tabular">{whatsappDisplay}</span>
-            <span class="contact-row-arr" aria-hidden="true">&#8599;</span>
-          </a>
+        <div class="contact-right-col">
+          <div class="contact-channels">
+            <a href={`mailto:${profile.email}`} class="contact-row">
+              <span class="contact-row-label">EMAIL</span>
+              <span class="contact-row-val">{profile.email}</span>
+              <span class="contact-row-arr" aria-hidden="true">&rarr;</span>
+            </a>
+            <a href={profile.github_url} target="_blank" rel="noopener" class="contact-row">
+              <span class="contact-row-label">GITHUB</span>
+              <span class="contact-row-val">{profile.github_url.replace(/^https?:\/\//, '')}</span>
+              <span class="contact-row-arr" aria-hidden="true">&#8599;</span>
+            </a>
+            <a href={profile.linkedin_url} target="_blank" rel="noopener" class="contact-row">
+              <span class="contact-row-label">LINKEDIN</span>
+              <span class="contact-row-val">{profile.linkedin_url.replace(/^https?:\/\//, '')}</span>
+              <span class="contact-row-arr" aria-hidden="true">&#8599;</span>
+            </a>
+            <a href={`https://wa.me/${profile.whatsapp_number}`} target="_blank" rel="noopener" class="contact-row">
+              <span class="contact-row-label">WHATSAPP</span>
+              <span class="contact-row-val tabular">{whatsappDisplay}</span>
+              <span class="contact-row-arr" aria-hidden="true">&#8599;</span>
+            </a>
+          </div>
+
+          <div class="contact-sla-bar">
+            <span class="contact-sla-label">DISPATCH NOTE</span>
+            <p class="contact-sla-text">
+              Pick a preset on the left or edit the brief directly—sending opens your local mail client or WhatsApp with the full message pre-filled.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -354,4 +441,108 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
     requestAnimationFrame(() => movePill(getActiveTab(), false));
     window.addEventListener('resize', () => movePill(getActiveTab(), false));
   }
+
+  // Contact Dispatch Template Composer
+  const dispatchBox = document.querySelector<HTMLElement>('.dispatch-box');
+  const intentBar = document.getElementById('contact-intent-tabs');
+  const intentPill = intentBar?.querySelector<HTMLElement>('.t-tabs-pill');
+  const intentTabs = intentBar ? Array.from(intentBar.querySelectorAll<HTMLButtonElement>('.dispatch-tab')) : [];
+  const senderInput = document.getElementById('dispatch-sender') as HTMLInputElement | null;
+  const subjectInput = document.getElementById('dispatch-subject') as HTMLInputElement | null;
+  const bodyInput = document.getElementById('dispatch-body') as HTMLTextAreaElement | null;
+  const mailtoBtn = document.getElementById('dispatch-mailto') as HTMLAnchorElement | null;
+  const waBtn = document.getElementById('dispatch-wa') as HTMLAnchorElement | null;
+  const copyBtn = document.getElementById('dispatch-copy') as HTMLButtonElement | null;
+
+  const PRESETS: Record<string, { subject: string; body: string }> = {
+    internship: {
+      subject: '[Internship Inquiry] Software Engineering Role',
+      body: 'Hi Marzhendo,\n\nWe reviewed your portfolio and would like to discuss a Backend / Fullstack Software Engineering internship opportunity with our team. Let us know your availability for an introductory call.',
+    },
+    project: {
+      subject: '[Project Brief] Web / Desktop Software Build',
+      body: 'Hi Marzhendo,\n\nWe have a software project (API backend, web app, or offline desktop tool) and would like to share the scope, timeline, and technical requirements with you.',
+    },
+    collab: {
+      subject: '[Collaboration] Technical Discussion',
+      body: 'Hi Marzhendo,\n\nI saw your work on systems architecture and applied AI and would love to connect regarding a technical collaboration or engineering discussion.',
+    },
+  };
+
+  function moveIntentPill(tab: HTMLButtonElement | undefined, animate: boolean) {
+    if (!intentPill || !tab) return;
+    if (!animate) {
+      const prev = intentPill.style.transition;
+      intentPill.style.transition = 'none';
+      intentPill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+      intentPill.style.width = `${tab.offsetWidth}px`;
+      intentPill.style.height = `${tab.offsetHeight}px`;
+      void intentPill.offsetWidth;
+      intentPill.style.transition = prev;
+    } else {
+      intentPill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+      intentPill.style.width = `${tab.offsetWidth}px`;
+      intentPill.style.height = `${tab.offsetHeight}px`;
+    }
+  }
+
+  function syncDispatchLinks() {
+    if (!dispatchBox) return;
+    const email = dispatchBox.dataset.email || '';
+    const wa = dispatchBox.dataset.wa || '';
+    const sender = senderInput?.value.trim() || '';
+    const subject = subjectInput?.value.trim() || 'Technical Inquiry';
+    const rawBody = bodyInput?.value.trim() || '';
+    const signedBody = sender ? `${rawBody}\n\n— ${sender}` : rawBody;
+
+    if (mailtoBtn) {
+      mailtoBtn.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(signedBody)}`;
+    }
+    if (waBtn) {
+      const waText = `${subject}\n\n${signedBody}`;
+      waBtn.href = `https://wa.me/${wa}?text=${encodeURIComponent(waText)}`;
+    }
+  }
+
+  intentTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const key = tab.dataset.intent || 'internship';
+      const preset = PRESETS[key];
+      intentTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+      moveIntentPill(tab, true);
+      if (preset && subjectInput && bodyInput) {
+        subjectInput.value = preset.subject;
+        bodyInput.value = preset.body;
+      }
+      syncDispatchLinks();
+    });
+  });
+
+  [senderInput, subjectInput, bodyInput].forEach((el) => {
+    el?.addEventListener('input', syncDispatchLinks);
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    const sender = senderInput?.value.trim() || '';
+    const subject = subjectInput?.value.trim() || '';
+    const rawBody = bodyInput?.value.trim() || '';
+    const fullText = `Subject: ${subject}\n\n${rawBody}${sender ? `\n\n— ${sender}` : ''}`;
+    try {
+      await navigator.clipboard.writeText(fullText);
+      copyBtn.textContent = 'Copied';
+      window.setTimeout(() => { copyBtn.textContent = 'Copy Text'; }, 2000);
+    } catch {
+      copyBtn.textContent = 'Select & Copy';
+      window.setTimeout(() => { copyBtn.textContent = 'Copy Text'; }, 2000);
+    }
+  });
+
+  if (intentBar && intentTabs.length > 0) {
+    requestAnimationFrame(() => moveIntentPill(intentTabs[0], false));
+    window.addEventListener('resize', () => {
+      const current = intentTabs.find((t) => t.getAttribute('aria-selected') === 'true') || intentTabs[0];
+      moveIntentPill(current, false);
+    });
+  }
+  syncDispatchLinks();
 </script>
