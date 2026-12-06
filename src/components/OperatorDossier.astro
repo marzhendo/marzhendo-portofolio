@@ -63,7 +63,9 @@ const modes = [
     <>
       <div class="dossier-photo-wrap dossier-stage" id="dossier-stage">
         <span class="dossier-bg-watermark t-text-soft" id="dossier-watermark" aria-hidden="true">01</span>
-        <span class="dossier-scanline" id="dossier-scanline" aria-hidden="true"></span>
+        <span class="dossier-scanline" id="dossier-scanline" aria-hidden="true">
+          <span class="dossier-scanline-beam"></span>
+        </span>
 
         {modes.map((m, i) => (
           <img
@@ -71,7 +73,7 @@ const modes = [
             alt={m.alt}
             data-mode-img={m.key}
             class={`dossier-photo dossier-photo-cutout dossier-layer ${i === 0 ? 'is-active' : ''}`}
-            loading={i === 0 ? 'eager' : 'lazy'}
+            loading="eager"
             decoding="async"
           />
         ))}
@@ -108,6 +110,18 @@ const modes = [
       <span class="cal-bar c3"></span>
     </div>
   </div>
+
+  {profile.motto_quote && (
+    <blockquote class="dossier-motto">
+      <div class="dossier-motto-head">
+        <span class="dossier-motto-tag">// LOG-MOTTO</span>
+        {profile.motto_author && (
+          <cite class="dossier-motto-author">&mdash; {profile.motto_author}</cite>
+        )}
+      </div>
+      <p class="dossier-motto-text">&ldquo;{profile.motto_quote}&rdquo;</p>
+    </blockquote>
+  )}
 </aside>
 
 {!isCustomPhoto && (
@@ -263,6 +277,13 @@ const modes = [
       requestAnimationFrame(() => moveDossierPill(tabs[0], false));
       window.addEventListener('resize', () => moveDossierPill(tabs[currentIdx], false));
     }
+
+    // Pre-decode all 3 portrait textures off-main-thread so Android switches have zero pop-in
+    layers.forEach((img) => {
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
 
     // Auto-cycle slowly every 5s when visible & untouched; stop forever once user clicks
     if (!prefersReduced && dossierCard && tabs.length > 1) {

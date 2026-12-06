@@ -41,6 +41,8 @@ export async function getPortfolioData(): Promise<PortfolioData> {
         !rawProfile.codename || rawProfile.codename === 'MARZHENDO.DEV'
           ? 'MARZHENDO // 01'
           : rawProfile.codename,
+      motto_quote: rawProfile.motto_quote || seedProfile.motto_quote,
+      motto_author: rawProfile.motto_author || seedProfile.motto_author,
       photo_url:
         !rawProfile.photo_url || rawProfile.photo_url === '/src/photo.jpg'
           ? '/src/marzhendo-cutout.png'
@@ -78,17 +80,24 @@ export async function getPortfolioData(): Promise<PortfolioData> {
         }))
       : seedOrganizations;
 
-    const skills: SkillItem[] = (skillsRes.data && skillsRes.data.length > 0)
+    const LEGACY_CODES = new Set(['SYS-01', 'UI-02', 'OPS-03', 'ML-04']);
+    const fetchedSkills: SkillItem[] = (skillsRes.data && skillsRes.data.length > 0)
       ? skillsRes.data.map((s: Record<string, unknown>) => ({
           id: String(s.id),
           category: String(s.category),
-          category_code: String(s.category_code || 'SYS'),
+          category_code: String(s.category_code || 'LANG-01'),
           subtitle: String(s.subtitle || ''),
           name: String(s.name),
           level: String(s.level || 'Production'),
           sort_order: Number(s.sort_order ?? 0),
         }))
       : seedSkills;
+
+    const isUntouchedLegacyMatrix =
+      fetchedSkills.length > 0 &&
+      fetchedSkills.every((s) => LEGACY_CODES.has(s.category_code));
+
+    const skills: SkillItem[] = isUntouchedLegacyMatrix ? seedSkills : fetchedSkills;
 
     return {
       profile,
@@ -131,4 +140,15 @@ export function groupSkillsByCategory(skills: SkillItem[]): SkillGroup[] {
     }
   }
   return Array.from(map.values());
+}
+
+export function partitionSkillGroups(skills: SkillItem[]): {
+  envGroups: SkillGroup[];
+  specGroups: SkillGroup[];
+} {
+  const all = groupSkillsByCategory(skills);
+  return {
+    envGroups: all.filter((g) => g.category_code.startsWith('ENV-')),
+    specGroups: all.filter((g) => !g.category_code.startsWith('ENV-')),
+  };
 }

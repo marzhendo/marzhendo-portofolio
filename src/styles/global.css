@@ -434,7 +434,7 @@ p {
   display: flex;
   align-items: center;
   border-bottom: 1px solid var(--line-strong);
-  padding-block: clamp(36px, 5vh, 64px);
+  padding-block: clamp(24px, 3.5vh, 48px);
   position: relative;
   overflow: hidden;
 }
@@ -557,15 +557,15 @@ p {
 
 /* Operator Dossier Card (Photo + Metadata) */
 .dossier-card {
-  padding: 16px;
+  padding: 14px;
 }
 
 .dossier-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 12px;
-  margin-bottom: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
   border-bottom: 1px solid var(--line);
   font-family: var(--mono);
   font-size: 11px;
@@ -583,7 +583,7 @@ p {
 
 .dossier-photo-wrap {
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 4 / 4.75;
   width: 100%;
   overflow: hidden;
   background:
@@ -625,7 +625,7 @@ p {
   mask-image: linear-gradient(to bottom, #000 0%, #000 78%, rgba(0, 0, 0, 0.5) 91%, transparent 100%);
 }
 
-/* 3-State Tactical Scan-Line Wipe inside Operator Dossier */
+/* GPU-Composited Cross-Dissolve + Transform-Only Scanline (Android 60/120fps) */
 .dossier-stage {
   position: relative;
 }
@@ -634,52 +634,58 @@ p {
   position: absolute;
   inset: 0;
   opacity: 0;
+  transform: translate3d(0, 6px, 0) scale(0.992);
   z-index: 1;
   pointer-events: none;
+  will-change: opacity, transform;
 }
 
 .dossier-layer.is-active {
   opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
   z-index: 2;
-  clip-path: inset(0 0 0% 0);
 }
 
 .dossier-layer.is-leaving {
   opacity: 0;
-  filter: blur(2px);
+  transform: translate3d(0, -4px, 0) scale(1);
   z-index: 1;
   transition:
-    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dossier-layer.is-entering {
-  clip-path: inset(0 0 100% 0);
-  opacity: 1;
-  filter: blur(2px);
+  opacity: 0;
+  transform: translate3d(0, 6px, 0) scale(0.992);
   z-index: 3;
 }
 
 .dossier-layer.is-entering.is-active {
-  clip-path: inset(0 0 0% 0);
-  filter: blur(0);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
   transition:
-    clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dossier-scanline {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 2px;
-  background: var(--signal);
-  box-shadow: 0 0 8px rgba(255, 230, 0, 0.65);
+  inset: 0;
   z-index: 4;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(0);
+  transform: translate3d(0, 0%, 0);
+  will-change: transform, opacity;
+}
+
+.dossier-scanline-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1.5px;
+  background: var(--signal);
 }
 
 .dossier-scanline.is-sweeping {
@@ -687,10 +693,49 @@ p {
 }
 
 @keyframes dossier-scan-sweep {
-  0%   { top: 0%; opacity: 0; }
-  12%  { opacity: 1; }
-  88%  { opacity: 1; }
-  100% { top: 100%; opacity: 0; }
+  0%   { transform: translate3d(0, 0%, 0); opacity: 0; }
+  15%  { opacity: 0.9; }
+  85%  { opacity: 0.9; }
+  100% { transform: translate3d(0, 100%, 0); opacity: 0; }
+}
+
+/* Compact Log Motto Strip inside Operator Dossier */
+.dossier-motto {
+  margin-top: 12px;
+  padding: 10px 0 2px 12px;
+  border-top: 1px solid var(--line);
+  border-left: 2px solid var(--signal);
+}
+
+.dossier-motto-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.dossier-motto-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+.dossier-motto-author {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 10px;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+}
+
+.dossier-motto-text {
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--ink-2);
+  font-style: italic;
 }
 
 /* Light-surface overrides for 16-tabs-sliding inside Operator Dossier */
@@ -733,8 +778,7 @@ p {
   .dossier-scanline {
     transition: none !important;
     animation: none !important;
-    clip-path: none !important;
-    filter: none !important;
+    transform: none !important;
   }
 }
 
@@ -1106,8 +1150,77 @@ p {
 }
 
 /* ==========================================================================
-   SECTION 04 // TECH STACK & TOOLS (Teenage Engineering Spec Matrix)
+   SECTION 04 // TECHNICAL MATRIX (Environment Strip + 2x2 Spec Matrix)
    ========================================================================== */
+.env-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line-strong);
+  border-left: 1px solid var(--line-strong);
+  background: var(--surface);
+  margin-bottom: 20px;
+}
+
+.env-cell {
+  padding: 18px 20px;
+  border-right: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.env-cell-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.env-cell-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.env-cell-code {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-3);
+  letter-spacing: 0.06em;
+}
+
+.env-pills {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.env-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  padding: 4px 9px;
+}
+
+.env-pill-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--signal);
+  border: 1px solid var(--ink);
+  display: inline-block;
+}
+
 .spec-matrix {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1642,6 +1755,7 @@ p {
   }
 
   .projects-grid,
+  .env-strip,
   .spec-matrix,
   .contact-grid,
   .footer-grid {

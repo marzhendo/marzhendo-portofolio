@@ -11,6 +11,8 @@ export interface Profile {
   timezone: string;
   status_badge: string;
   availability_note: string;
+  motto_quote: string;
+  motto_author: string;
   photo_url: string;
   cv_url: string;
   email: string;

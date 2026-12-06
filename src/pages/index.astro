@@ -4,11 +4,11 @@ import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TalosHeroCanvas from '../components/TalosHeroCanvas.astro';
 import OperatorDossier from '../components/OperatorDossier.astro';
-import { getPortfolioData, groupSkillsByCategory } from '../lib/cms';
+import { getPortfolioData, partitionSkillGroups } from '../lib/cms';
 
 const data = await getPortfolioData();
 const { profile, projects, organizations, skills } = data;
-const skillGroups = groupSkillsByCategory(skills);
+const { envGroups, specGroups } = partitionSkillGroups(skills);
 
 const categories = ['ALL', ...Array.from(new Set(projects.map((p) => p.category)))];
 const whatsappDisplay = profile.whatsapp_number.startsWith('62')
@@ -205,19 +205,40 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
       </div>
     </section>
 
-    <!-- 04 // TECH STACK, FRAMEWORKS & TOOLS (SPEC MATRIX) -->
+    <!-- 04 // TECHNICAL MATRIX (ENVIRONMENT STRIP + 2x2 SPEC MATRIX) -->
     <section id="stack" class="section-band dot-grid">
       <div class="wrap">
         <div class="sec-head">
           <div>
-            <p class="sec-kicker"><span class="tabular">04 //</span> TECH STACK &amp; TOOLS</p>
-            <h2 class="sec-title">Languages, frameworks, and infrastructure.</h2>
+            <p class="sec-kicker"><span class="tabular">04 //</span> TECHNICAL MATRIX</p>
+            <h2 class="sec-title">Roles, languages, frameworks, and architecture.</h2>
           </div>
           <span class="sec-counter tabular">{String(skills.length).padStart(2, '0')} MODULES</span>
         </div>
 
+        {envGroups.length > 0 && (
+          <div class="env-strip" aria-label="Engineering environment and roles">
+            {envGroups.map((group) => (
+              <div class="env-cell">
+                <div class="env-cell-head">
+                  <span class="env-cell-title">{group.category}</span>
+                  <span class="env-cell-code tabular">{group.category_code}</span>
+                </div>
+                <ul class="env-pills">
+                  {group.items.map((item) => (
+                    <li class="env-pill">
+                      <span>{item.name}</span>
+                      {item.level === 'Primary' && <span class="env-pill-dot" title="Primary" aria-label="Primary"></span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+
         <div class="spec-matrix">
-          {skillGroups.map((group) => (
+          {specGroups.map((group) => (
             <div class="spec-cell">
               <div>
                 <div class="spec-cell-head">

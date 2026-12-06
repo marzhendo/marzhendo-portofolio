@@ -11,6 +11,8 @@ export const seedProfile: Profile = {
   timezone: 'UTC+7',
   status_badge: 'OPEN TO INTERNSHIP',
   availability_note: 'Available for backend, fullstack, or desktop engineering internships — remote or on-site.',
+  motto_quote: 'We all have two lives. The second one starts when we realize that we only have one.',
+  motto_author: 'Tom Hiddleston',
   photo_url: '/src/marzhendo-cutout.png',
   cv_url: '/src/cv.pdf',
   email: 'marzhendogalangs@gmail.com',
@@ -296,34 +298,54 @@ export const seedOrganizations: Organization[] = [
 ];
 
 export const seedSkills: SkillItem[] = [
-  // 01 BACKEND & SYSTEMS
-  { id: 'sk-1', category: 'BACKEND & SYSTEMS', category_code: 'SYS-01', subtitle: 'Primary stack used in production APIs and services.', name: 'Go / Golang', level: 'Primary', sort_order: 1 },
-  { id: 'sk-2', category: 'BACKEND & SYSTEMS', category_code: 'SYS-01', subtitle: 'Primary stack used in production APIs and services.', name: 'Python (FastAPI)', level: 'Primary', sort_order: 2 },
-  { id: 'sk-3', category: 'BACKEND & SYSTEMS', category_code: 'SYS-01', subtitle: 'Primary stack used in production APIs and services.', name: 'Node.js', level: 'Production', sort_order: 3 },
-  { id: 'sk-4', category: 'BACKEND & SYSTEMS', category_code: 'SYS-01', subtitle: 'Primary stack used in production APIs and services.', name: 'Gin / GORM', level: 'Production', sort_order: 4 },
-  { id: 'sk-5', category: 'BACKEND & SYSTEMS', category_code: 'SYS-01', subtitle: 'Primary stack used in production APIs and services.', name: 'Laravel 11', level: 'Production', sort_order: 5 },
-  { id: 'sk-6', category: 'BACKEND & SYSTEMS', category_code: 'SYS-01', subtitle: 'Primary stack used in production APIs and services.', name: 'REST API Design', level: 'Primary', sort_order: 6 },
+  // ENVIRONMENT STRIP (ENV-01..03)
+  { id: 'sk-1', category: 'ROLES', category_code: 'ENV-01', subtitle: 'Primary engineering tracks across shipped work.', name: 'Backend Engineer', level: 'Primary', sort_order: 1 },
+  { id: 'sk-2', category: 'ROLES', category_code: 'ENV-01', subtitle: 'Primary engineering tracks across shipped work.', name: 'Fullstack Developer', level: 'Production', sort_order: 2 },
+  { id: 'sk-3', category: 'ROLES', category_code: 'ENV-01', subtitle: 'Primary engineering tracks across shipped work.', name: 'Desktop App Engineer', level: 'Production', sort_order: 3 },
+  { id: 'sk-4', category: 'ROLES', category_code: 'ENV-01', subtitle: 'Primary engineering tracks across shipped work.', name: 'Applied AI Engineer', level: 'Production', sort_order: 4 },
 
-  // 02 DESKTOP & FRONTEND
-  { id: 'sk-7', category: 'DESKTOP & FRONTEND', category_code: 'UI-02', subtitle: 'Offline native desktop apps and responsive web interfaces.', name: 'Rust + Tauri', level: 'Production', sort_order: 7 },
-  { id: 'sk-8', category: 'DESKTOP & FRONTEND', category_code: 'UI-02', subtitle: 'Offline native desktop apps and responsive web interfaces.', name: 'Go + Wails v2', level: 'Production', sort_order: 8 },
-  { id: 'sk-9', category: 'DESKTOP & FRONTEND', category_code: 'UI-02', subtitle: 'Offline native desktop apps and responsive web interfaces.', name: 'React / Next.js', level: 'Primary', sort_order: 9 },
-  { id: 'sk-10', category: 'DESKTOP & FRONTEND', category_code: 'UI-02', subtitle: 'Offline native desktop apps and responsive web interfaces.', name: 'Astro', level: 'Production', sort_order: 10 },
-  { id: 'sk-11', category: 'DESKTOP & FRONTEND', category_code: 'UI-02', subtitle: 'Offline native desktop apps and responsive web interfaces.', name: 'TypeScript', level: 'Primary', sort_order: 11 },
-  { id: 'sk-12', category: 'DESKTOP & FRONTEND', category_code: 'UI-02', subtitle: 'Offline native desktop apps and responsive web interfaces.', name: 'Tailwind CSS', level: 'Primary', sort_order: 12 },
+  { id: 'sk-5', category: 'OPERATING SYSTEMS', category_code: 'ENV-02', subtitle: 'Daily development and deployment targets.', name: 'Linux (Ubuntu)', level: 'Primary', sort_order: 5 },
+  { id: 'sk-6', category: 'OPERATING SYSTEMS', category_code: 'ENV-02', subtitle: 'Daily development and deployment targets.', name: 'Windows', level: 'Primary', sort_order: 6 },
 
-  // 03 DATABASE & INFRA
-  { id: 'sk-13', category: 'DATABASE & INFRA', category_code: 'OPS-03', subtitle: 'Relational schemas, auth, containers, and deployment.', name: 'PostgreSQL', level: 'Primary', sort_order: 13 },
-  { id: 'sk-14', category: 'DATABASE & INFRA', category_code: 'OPS-03', subtitle: 'Relational schemas, auth, containers, and deployment.', name: 'MySQL', level: 'Production', sort_order: 14 },
-  { id: 'sk-15', category: 'DATABASE & INFRA', category_code: 'OPS-03', subtitle: 'Relational schemas, auth, containers, and deployment.', name: 'SQLite', level: 'Production', sort_order: 15 },
-  { id: 'sk-16', category: 'DATABASE & INFRA', category_code: 'OPS-03', subtitle: 'Relational schemas, auth, containers, and deployment.', name: 'Supabase', level: 'Production', sort_order: 16 },
-  { id: 'sk-17', category: 'DATABASE & INFRA', category_code: 'OPS-03', subtitle: 'Relational schemas, auth, containers, and deployment.', name: 'Docker', level: 'Working', sort_order: 17 },
-  { id: 'sk-18', category: 'DATABASE & INFRA', category_code: 'OPS-03', subtitle: 'Relational schemas, auth, containers, and deployment.', name: 'Git / GitHub', level: 'Primary', sort_order: 18 },
+  { id: 'sk-7', category: 'CLOUD & HOSTING', category_code: 'ENV-03', subtitle: 'Platforms used to ship and operate live apps.', name: 'Cloudflare', level: 'Production', sort_order: 7 },
+  { id: 'sk-8', category: 'CLOUD & HOSTING', category_code: 'ENV-03', subtitle: 'Platforms used to ship and operate live apps.', name: 'Vercel', level: 'Production', sort_order: 8 },
+  { id: 'sk-9', category: 'CLOUD & HOSTING', category_code: 'ENV-03', subtitle: 'Platforms used to ship and operate live apps.', name: 'Netlify', level: 'Production', sort_order: 9 },
+  { id: 'sk-10', category: 'CLOUD & HOSTING', category_code: 'ENV-03', subtitle: 'Platforms used to ship and operate live apps.', name: 'Heroku', level: 'Production', sort_order: 10 },
+  { id: 'sk-11', category: 'CLOUD & HOSTING', category_code: 'ENV-03', subtitle: 'Platforms used to ship and operate live apps.', name: 'Linux VPS', level: 'Production', sort_order: 11 },
 
-  // 04 DATA & APPLIED AI
-  { id: 'sk-19', category: 'DATA & APPLIED AI', category_code: 'ML-04', subtitle: 'Data wrangling, LLM integration, and applied ML.', name: 'Gemini API', level: 'Production', sort_order: 19 },
-  { id: 'sk-20', category: 'DATA & APPLIED AI', category_code: 'ML-04', subtitle: 'Data wrangling, LLM integration, and applied ML.', name: 'Pandas / NumPy', level: 'Working', sort_order: 20 },
-  { id: 'sk-21', category: 'DATA & APPLIED AI', category_code: 'ML-04', subtitle: 'Data wrangling, LLM integration, and applied ML.', name: 'Scikit-learn', level: 'Working', sort_order: 21 },
-  { id: 'sk-22', category: 'DATA & APPLIED AI', category_code: 'ML-04', subtitle: 'Data wrangling, LLM integration, and applied ML.', name: 'Matplotlib', level: 'Working', sort_order: 22 },
-  { id: 'sk-23', category: 'DATA & APPLIED AI', category_code: 'ML-04', subtitle: 'Data wrangling, LLM integration, and applied ML.', name: 'Jupyter', level: 'Working', sort_order: 23 },
+  // 2x2 SPEC MATRIX (LANG-01, FWK-02, TLS-03, ARC-04)
+  { id: 'sk-12', category: 'LANGUAGES & DATABASES', category_code: 'LANG-01', subtitle: 'Core programming languages and relational data stores.', name: 'Go', level: 'Primary', sort_order: 12 },
+  { id: 'sk-13', category: 'LANGUAGES & DATABASES', category_code: 'LANG-01', subtitle: 'Core programming languages and relational data stores.', name: 'Python', level: 'Primary', sort_order: 13 },
+  { id: 'sk-14', category: 'LANGUAGES & DATABASES', category_code: 'LANG-01', subtitle: 'Core programming languages and relational data stores.', name: 'PHP', level: 'Production', sort_order: 14 },
+  { id: 'sk-15', category: 'LANGUAGES & DATABASES', category_code: 'LANG-01', subtitle: 'Core programming languages and relational data stores.', name: 'JavaScript', level: 'Primary', sort_order: 15 },
+  { id: 'sk-16', category: 'LANGUAGES & DATABASES', category_code: 'LANG-01', subtitle: 'Core programming languages and relational data stores.', name: 'Rust', level: 'Production', sort_order: 16 },
+  { id: 'sk-17', category: 'LANGUAGES & DATABASES', category_code: 'LANG-01', subtitle: 'Core programming languages and relational data stores.', name: 'PostgreSQL', level: 'Primary', sort_order: 17 },
+  { id: 'sk-18', category: 'LANGUAGES & DATABASES', category_code: 'LANG-01', subtitle: 'Core programming languages and relational data stores.', name: 'MySQL', level: 'Production', sort_order: 18 },
+
+  { id: 'sk-19', category: 'FRAMEWORKS & LIBRARIES', category_code: 'FWK-02', subtitle: 'Backend, web, desktop, and ML runtimes.', name: 'Gin', level: 'Production', sort_order: 19 },
+  { id: 'sk-20', category: 'FRAMEWORKS & LIBRARIES', category_code: 'FWK-02', subtitle: 'Backend, web, desktop, and ML runtimes.', name: 'Fiber', level: 'Production', sort_order: 20 },
+  { id: 'sk-21', category: 'FRAMEWORKS & LIBRARIES', category_code: 'FWK-02', subtitle: 'Backend, web, desktop, and ML runtimes.', name: 'FastAPI', level: 'Primary', sort_order: 21 },
+  { id: 'sk-22', category: 'FRAMEWORKS & LIBRARIES', category_code: 'FWK-02', subtitle: 'Backend, web, desktop, and ML runtimes.', name: 'Express.js', level: 'Production', sort_order: 22 },
+  { id: 'sk-23', category: 'FRAMEWORKS & LIBRARIES', category_code: 'FWK-02', subtitle: 'Backend, web, desktop, and ML runtimes.', name: 'Laravel', level: 'Production', sort_order: 23 },
+  { id: 'sk-24', category: 'FRAMEWORKS & LIBRARIES', category_code: 'FWK-02', subtitle: 'Backend, web, desktop, and ML runtimes.', name: 'Filament', level: 'Production', sort_order: 24 },
+  { id: 'sk-25', category: 'FRAMEWORKS & LIBRARIES', category_code: 'FWK-02', subtitle: 'Backend, web, desktop, and ML runtimes.', name: 'Astro.js', level: 'Production', sort_order: 25 },
+  { id: 'sk-26', category: 'FRAMEWORKS & LIBRARIES', category_code: 'FWK-02', subtitle: 'Backend, web, desktop, and ML runtimes.', name: 'React.js', level: 'Primary', sort_order: 26 },
+  { id: 'sk-27', category: 'FRAMEWORKS & LIBRARIES', category_code: 'FWK-02', subtitle: 'Backend, web, desktop, and ML runtimes.', name: 'Next.js', level: 'Primary', sort_order: 27 },
+  { id: 'sk-28', category: 'FRAMEWORKS & LIBRARIES', category_code: 'FWK-02', subtitle: 'Backend, web, desktop, and ML runtimes.', name: 'Tauri', level: 'Production', sort_order: 28 },
+  { id: 'sk-29', category: 'FRAMEWORKS & LIBRARIES', category_code: 'FWK-02', subtitle: 'Backend, web, desktop, and ML runtimes.', name: 'Wails', level: 'Production', sort_order: 29 },
+  { id: 'sk-30', category: 'FRAMEWORKS & LIBRARIES', category_code: 'FWK-02', subtitle: 'Backend, web, desktop, and ML runtimes.', name: 'PyTorch', level: 'Working', sort_order: 30 },
+
+  { id: 'sk-31', category: 'TOOLS & WORKSPACE', category_code: 'TLS-03', subtitle: 'Containers, API testing, BaaS, and design workflow.', name: 'Docker Desktop', level: 'Production', sort_order: 31 },
+  { id: 'sk-32', category: 'TOOLS & WORKSPACE', category_code: 'TLS-03', subtitle: 'Containers, API testing, BaaS, and design workflow.', name: 'Postman', level: 'Primary', sort_order: 32 },
+  { id: 'sk-33', category: 'TOOLS & WORKSPACE', category_code: 'TLS-03', subtitle: 'Containers, API testing, BaaS, and design workflow.', name: 'Supabase', level: 'Production', sort_order: 33 },
+  { id: 'sk-34', category: 'TOOLS & WORKSPACE', category_code: 'TLS-03', subtitle: 'Containers, API testing, BaaS, and design workflow.', name: 'Neon', level: 'Production', sort_order: 34 },
+  { id: 'sk-35', category: 'TOOLS & WORKSPACE', category_code: 'TLS-03', subtitle: 'Containers, API testing, BaaS, and design workflow.', name: 'Langflow', level: 'Working', sort_order: 35 },
+  { id: 'sk-36', category: 'TOOLS & WORKSPACE', category_code: 'TLS-03', subtitle: 'Containers, API testing, BaaS, and design workflow.', name: 'Figma', level: 'Production', sort_order: 36 },
+  { id: 'sk-37', category: 'TOOLS & WORKSPACE', category_code: 'TLS-03', subtitle: 'Containers, API testing, BaaS, and design workflow.', name: 'Obsidian', level: 'Daily', sort_order: 37 },
+  { id: 'sk-38', category: 'TOOLS & WORKSPACE', category_code: 'TLS-03', subtitle: 'Containers, API testing, BaaS, and design workflow.', name: 'Antigravity IDE', level: 'Daily', sort_order: 38 },
+
+  { id: 'sk-39', category: 'SYSTEM ARCHITECTURE', category_code: 'ARC-04', subtitle: 'Architectural patterns proven across shipped software.', name: 'REST API & Rate-Limiting', level: 'Backend', sort_order: 39 },
+  { id: 'sk-40', category: 'SYSTEM ARCHITECTURE', category_code: 'ARC-04', subtitle: 'Architectural patterns proven across shipped software.', name: 'Decoupled Cloud & Load Balancing', level: 'Distributed', sort_order: 40 },
+  { id: 'sk-41', category: 'SYSTEM ARCHITECTURE', category_code: 'ARC-04', subtitle: 'Architectural patterns proven across shipped software.', name: 'Local-First & Zero-Knowledge Desktop', level: 'Desktop', sort_order: 41 },
+  { id: 'sk-42', category: 'SYSTEM ARCHITECTURE', category_code: 'ARC-04', subtitle: 'Architectural patterns proven across shipped software.', name: 'RAG Pipeline & Gemini Integration', level: 'Applied AI', sort_order: 42 },
 ];
