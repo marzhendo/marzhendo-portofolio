@@ -43,9 +43,9 @@ const prefix = isSubpage ? '/' : '';
         <p class="footer-col-label">01 // DIRECTORY</p>
         <ul class="footer-link-list">
           <li><a href={`${prefix}#about`}><span class="tabular">01</span> About</a></li>
-          <li><a href={`${prefix}#projects`}><span class="tabular">02</span> Selected Projects</a></li>
-          <li><a href={`${prefix}#experience`}><span class="tabular">03</span> Experience</a></li>
-          <li><a href={`${prefix}#stack`}><span class="tabular">04</span> Tech Stack</a></li>
+          <li><a href={`${prefix}#service-record`}><span class="tabular">02</span> Service Record</a></li>
+          <li><a href={`${prefix}#projects`}><span class="tabular">03</span> Selected Works</a></li>
+          <li><a href={`${prefix}#stack`}><span class="tabular">04</span> Technical Matrix</a></li>
           <li><a href={`${prefix}#contact`}><span class="tabular">05</span> Contact</a></li>
         </ul>
       </div>
@@ -80,23 +80,40 @@ const prefix = isSubpage ? '/' : '';
 </footer>
 
 <script>
-  document.getElementById('back-to-top')?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  let clockInterval: number | undefined;
+  let footerAbort: AbortController | null = null;
 
-  const clockEl = document.getElementById('wib-clock');
-  if (clockEl) {
-    const fmt = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Jakarta',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    });
-    const tick = () => {
-      clockEl.textContent = `WIB // ${fmt.format(new Date())}`;
-    };
-    tick();
-    window.setInterval(tick, 1000);
+  function initSiteFooter() {
+    footerAbort?.abort();
+    footerAbort = new AbortController();
+    window.clearInterval(clockInterval);
+
+    document.getElementById('back-to-top')?.addEventListener(
+      'click',
+      () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+      { signal: footerAbort.signal }
+    );
+
+    const clockEl = document.getElementById('wib-clock');
+    if (clockEl) {
+      const fmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      });
+      const tick = () => {
+        clockEl.textContent = `WIB // ${fmt.format(new Date())}`;
+      };
+      tick();
+      clockInterval = window.setInterval(tick, 1000);
+    }
   }
+
+  document.addEventListener('astro:page-load', initSiteFooter);
+  document.addEventListener('astro:before-swap', () => {
+    window.clearInterval(clockInterval);
+    footerAbort?.abort();
+  });
 </script>

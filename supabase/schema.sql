@@ -23,6 +23,7 @@ create table if not exists public.profile (
   github_url text not null default '',
   linkedin_url text not null default '',
   whatsapp_number text not null default '',
+  education jsonb not null default '{"university":"Telkom University Purwokerto","degree":"B.Sc. Informatics Engineering","semester":"Semester 5","period":"2024 — PRESENT","location":"Purwokerto, Central Java","focus_areas":["Backend","Cloud Engineering","AI"]}'::jsonb,
   updated_at timestamptz not null default now()
 );
 
@@ -41,6 +42,7 @@ create table if not exists public.projects (
   repo_url text not null default '',
   featured boolean not null default true,
   sort_order int not null default 0,
+  case_study jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -55,6 +57,7 @@ create table if not exists public.organizations (
   location text not null default '',
   summary text not null default '',
   highlights text[] not null default '{}',
+  entry_type text not null default 'organization',
   sort_order int not null default 0,
   created_at timestamptz not null default now()
 );

@@ -1,0 +1,427 @@
+---
+import type { Project } from '../lib/types';
+import { assetUrl } from '../lib/cms';
+
+interface Props {
+  projects: Project[];
+}
+
+const { projects } = Astro.props;
+const categories = ['ALL', ...Array.from(new Set(projects.map((p) => p.category)))];
+---
+
+<section id="projects" class="section-band band-dark dot-grid-dark build-deck-section">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="sec-kicker"><span class="tabular">03 //</span> SELECTED WORKS</p>
+        <h2 class="sec-title">Systems built and shipped.</h2>
+      </div>
+
+      <div class="deck-hud-controls">
+        <span class="deck-counter tabular" id="deck-counter" aria-live="polite">
+          01 / {String(projects.length).padStart(2, '0')}
+        </span>
+        <div class="deck-nav-buttons">
+          <button type="button" class="deck-arrow-btn" id="deck-prev" aria-label="Previous project">
+            &larr;
+          </button>
+          <button type="button" class="deck-arrow-btn" id="deck-next" aria-label="Next project">
+            &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {categories.length > 2 && (
+      <div class="t-tabs project-tabs" id="project-tabs" role="tablist" aria-label="Filter projects by category">
+        <span class="t-tabs-pill" aria-hidden="true"></span>
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            class="t-tab"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-filter={cat}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <!-- Peek-Edge Interactive Build Deck -->
+  <div class="deck-stage" id="build-deck" tabindex="0" aria-roledescription="carousel" aria-label="Selected Works Build Deck">
+    <div class="wrap deck-viewport">
+      <div class="deck-track" id="deck-track">
+        {projects.map((project, index) => {
+          const cover = project.screenshots && project.screenshots.length > 0 ? assetUrl(project.screenshots[0]) : null;
+          const visibleStack = project.stack.slice(0, 5);
+          const extraStack = project.stack.length - visibleStack.length;
+          return (
+            <article
+              class={`deck-card ${index === 0 ? 'is-active' : ''}`}
+              data-deck-card
+              data-category={project.category}
+              data-index={index}
+            >
+              <a
+                href={`/projects/${project.slug}`}
+                class="deck-card-media"
+                aria-label={`Inspect ${project.title} case dossier`}
+                draggable="false"
+              >
+                {cover ? (
+                  <img
+                    src={cover}
+                    alt={`${project.title} interface preview`}
+                    loading={index < 2 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    draggable="false"
+                    transition:name={`project-cover-${project.slug}`}
+                  />
+                ) : (
+                  <div class="project-media-placeholder" transition:name={`project-cover-${project.slug}`}>
+                    <span class="deck-placeholder-kicker">
+                      {project.demo_type === 'live-embed' ? 'LIVE WEB DEPLOYMENT' : 'SYSTEM ARCHIVE'}
+                    </span>
+                    <span class="deck-placeholder-title">
+                      {project.title.toUpperCase()}
+                    </span>
+                    <span class="deck-placeholder-url">
+                      {project.demo_url ? project.demo_url.replace(/^https?:\/\//, '') : project.repo_url.replace(/^https?:\/\//, '')}
+                    </span>
+                  </div>
+                )}
+                <span class="project-media-badge">
+                  {project.demo_type === 'live-embed' ? 'LIVE DEMO' : 'SCREENSHOTS'}
+                </span>
+                <span class="deck-index-tag tabular">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+              </a>
+
+              <div class="deck-card-body">
+                <div class="project-meta-row tabular">
+                  <span>{String(index + 1).padStart(2, '0')} // {project.category}</span>
+                  <span>{project.case_study?.timeline || project.year}</span>
+                </div>
+
+                <h3 class="deck-card-title" transition:name={`project-title-${project.slug}`}>
+                  <a href={`/projects/${project.slug}`}>{project.title}</a>
+                </h3>
+
+                <p class="deck-card-desc">{project.description}</p>
+
+                {project.case_study?.outcome && (
+                  <p class="deck-card-outcome">
+                    <span class="deck-outcome-dot" aria-hidden="true"></span>
+                    {project.case_study.outcome}
+                  </p>
+                )}
+
+                <div class="stack-row">
+                  {visibleStack.map((tag) => (
+                    <span class="stack-chip">{tag}</span>
+                  ))}
+                  {extraStack > 0 && <span class="stack-chip tabular">+{extraStack}</span>}
+                </div>
+
+                <div class="deck-card-actions">
+                  <a href={`/projects/${project.slug}`} class="btn-signal deck-primary-cta t-learn">
+                    Inspect Case
+                    <span class="t-learn-chevron" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+                        <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
+                        <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
+                      </svg>
+                    </span>
+                  </a>
+                  {project.repo_url && (
+                    <a href={project.repo_url} target="_blank" rel="noopener" class="btn-dark-outline deck-secondary-cta">
+                      GitHub &#8599;
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Tactical Progress Rail & Dot Ticks -->
+  <div class="wrap deck-footer-bar">
+    <div class="deck-progress-track" aria-hidden="true">
+      <span class="deck-progress-fill" id="deck-progress-fill"></span>
+    </div>
+    <div class="deck-ticks" id="deck-ticks" role="tablist" aria-label="Jump to project slide"></div>
+    <span class="deck-hint-text">DRAG &middot; SWIPE &middot; &larr; &rarr;</span>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { Draggable } from 'gsap/Draggable';
+  import { InertiaPlugin } from 'gsap/InertiaPlugin';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(Draggable, InertiaPlugin, ScrollTrigger);
+
+  let deckCleanup: (() => void) | null = null;
+
+  function initBuildDeck() {
+    deckCleanup?.();
+    deckCleanup = null;
+
+    const stage = document.getElementById('build-deck');
+    const track = document.getElementById('deck-track');
+    const prevBtn = document.getElementById('deck-prev') as HTMLButtonElement | null;
+    const nextBtn = document.getElementById('deck-next') as HTMLButtonElement | null;
+    const counterEl = document.getElementById('deck-counter');
+    const progressFill = document.getElementById('deck-progress-fill');
+    const ticksHost = document.getElementById('deck-ticks');
+    const tabBar = document.getElementById('project-tabs');
+    const pill = tabBar?.querySelector<HTMLElement>('.t-tabs-pill');
+    const filterTabs = tabBar ? Array.from(tabBar.querySelectorAll<HTMLButtonElement>('.t-tab')) : [];
+
+    if (!stage || !track) return;
+
+    const allCards = Array.from(track.querySelectorAll<HTMLElement>('[data-deck-card]'));
+    if (allCards.length === 0) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ac = new AbortController();
+    const { signal } = ac;
+
+    let visibleCards: HTMLElement[] = [...allCards];
+    let activeIdx = 0;
+    let snapPoints: number[] = [];
+    let draggableInstance: Draggable | null = null;
+
+    function moveFilterPill(tab: HTMLButtonElement | undefined, animate: boolean) {
+      if (!pill || !tab) return;
+      if (!animate || prefersReduced) {
+        const prev = pill.style.transition;
+        pill.style.transition = 'none';
+        pill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+        pill.style.width = `${tab.offsetWidth}px`;
+        pill.style.height = `${tab.offsetHeight}px`;
+        void pill.offsetWidth;
+        pill.style.transition = prev;
+      } else {
+        pill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+        pill.style.width = `${tab.offsetWidth}px`;
+        pill.style.height = `${tab.offsetHeight}px`;
+      }
+    }
+
+    function computeSnapPoints() {
+      snapPoints = visibleCards.map((card) => -card.offsetLeft);
+      if (snapPoints.length === 0) snapPoints = [0];
+    }
+
+    function updateChrome(idx: number) {
+      activeIdx = Math.max(0, Math.min(idx, visibleCards.length - 1));
+      visibleCards.forEach((card, i) => {
+        card.classList.toggle('is-active', i === activeIdx);
+      });
+
+      const total = visibleCards.length;
+      if (counterEl) {
+        counterEl.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      }
+      if (progressFill) {
+        const ratio = total <= 1 ? 1 : (activeIdx + 1) / total;
+        progressFill.style.transform = `scaleX(${ratio})`;
+      }
+      if (prevBtn) prevBtn.disabled = activeIdx <= 0;
+      if (nextBtn) nextBtn.disabled = activeIdx >= total - 1;
+
+      if (ticksHost) {
+        Array.from(ticksHost.children).forEach((btn, i) => {
+          btn.classList.toggle('is-active', i === activeIdx);
+          btn.setAttribute('aria-selected', String(i === activeIdx));
+        });
+      }
+    }
+
+    function rebuildTicks() {
+      if (!ticksHost) return;
+      ticksHost.replaceChildren();
+      visibleCards.forEach((card, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `deck-tick ${i === activeIdx ? 'is-active' : ''}`;
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(i === activeIdx));
+        const title = card.querySelector('.deck-card-title')?.textContent?.trim() || `Project ${i + 1}`;
+        btn.setAttribute('aria-label', `Show ${title}`);
+        btn.addEventListener('click', () => goToIndex(i, true), { signal });
+        ticksHost.appendChild(btn);
+      });
+    }
+
+    function findNearestIndex(xVal: number): number {
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < snapPoints.length; i++) {
+        const d = Math.abs(snapPoints[i] - xVal);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
+      }
+      return bestIdx;
+    }
+
+    function goToIndex(idx: number, animate = true) {
+      const clamped = Math.max(0, Math.min(idx, visibleCards.length - 1));
+      const targetX = snapPoints[clamped] ?? 0;
+      updateChrome(clamped);
+      gsap.killTweensOf(track);
+      if (!animate || prefersReduced) {
+        gsap.set(track, { x: targetX });
+        draggableInstance?.update();
+      } else {
+        gsap.to(track, {
+          x: targetX,
+          duration: 0.5,
+          ease: 'power3.out',
+          onUpdate: () => draggableInstance?.update(),
+        });
+      }
+    }
+
+    function mountDraggable() {
+      draggableInstance?.kill();
+      computeSnapPoints();
+      const minX = snapPoints[snapPoints.length - 1] ?? 0;
+
+      const instances = Draggable.create(track, {
+        type: 'x',
+        inertia: !prefersReduced,
+        edgeResistance: 0.72,
+        dragResistance: 0.08,
+        lockAxis: true,
+        allowNativeTouchScrolling: true,
+        dragClickables: false,
+        bounds: { minX, maxX: 0 },
+        snap: {
+          x: (endVal: number) => {
+            const idx = findNearestIndex(endVal);
+            return snapPoints[idx] ?? 0;
+          },
+        },
+        onDrag() {
+          const idx = findNearestIndex(this.x);
+          if (idx !== activeIdx) updateChrome(idx);
+        },
+        onThrowUpdate() {
+          const idx = findNearestIndex(this.x);
+          if (idx !== activeIdx) updateChrome(idx);
+        },
+        onThrowComplete() {
+          updateChrome(findNearestIndex(this.x));
+        },
+        onDragEnd() {
+          if (prefersReduced) {
+            goToIndex(findNearestIndex(this.x), false);
+          }
+        },
+      });
+      draggableInstance = instances[0] ?? null;
+    }
+
+    // Clicking a peeking neighbor card snaps it into active focus (unless clicking a direct link)
+    allCards.forEach((card) => {
+      card.addEventListener(
+        'click',
+        (e) => {
+          const vIdx = visibleCards.indexOf(card);
+          if (vIdx === -1 || vIdx === activeIdx) return;
+          const target = e.target as HTMLElement | null;
+          if (target?.closest('a, button')) {
+            e.preventDefault();
+          }
+          goToIndex(vIdx, true);
+        },
+        { signal }
+      );
+    });
+
+    prevBtn?.addEventListener('click', () => goToIndex(activeIdx - 1, true), { signal });
+    nextBtn?.addEventListener('click', () => goToIndex(activeIdx + 1, true), { signal });
+
+    stage.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          goToIndex(activeIdx + 1, true);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goToIndex(activeIdx - 1, true);
+        }
+      },
+      { signal }
+    );
+
+    // Filter tabs
+    filterTabs.forEach((tab) => {
+      tab.addEventListener(
+        'click',
+        () => {
+          const filter = tab.dataset.filter || 'ALL';
+          filterTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+          moveFilterPill(tab, true);
+
+          allCards.forEach((card) => {
+            const match = filter === 'ALL' || card.dataset.category === filter;
+            card.hidden = !match;
+          });
+          visibleCards = allCards.filter((c) => !c.hidden);
+
+          gsap.set(track, { x: 0 });
+          rebuildTicks();
+          mountDraggable();
+          updateChrome(0);
+          ScrollTrigger.refresh();
+        },
+        { signal }
+      );
+    });
+
+    const onResize = () => {
+      const currentTab = filterTabs.find((t) => t.getAttribute('aria-selected') === 'true') || filterTabs[0];
+      moveFilterPill(currentTab, false);
+      mountDraggable();
+      goToIndex(activeIdx, false);
+    };
+
+    window.addEventListener('resize', onResize, { signal });
+
+    // Initial layout
+    rebuildTicks();
+    requestAnimationFrame(() => {
+      moveFilterPill(filterTabs[0], false);
+      mountDraggable();
+      updateChrome(0);
+    });
+
+    deckCleanup = () => {
+      ac.abort();
+      draggableInstance?.kill();
+      draggableInstance = null;
+      gsap.killTweensOf(track);
+    };
+  }
+
+  document.addEventListener('astro:page-load', initBuildDeck);
+  document.addEventListener('astro:before-swap', () => {
+    deckCleanup?.();
+    deckCleanup = null;
+  });
+</script>

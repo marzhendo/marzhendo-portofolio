@@ -4,13 +4,14 @@ import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TalosHeroCanvas from '../components/TalosHeroCanvas.astro';
 import OperatorDossier from '../components/OperatorDossier.astro';
-import { assetUrl, getPortfolioData, partitionSkillGroups } from '../lib/cms';
+import ServiceRecord from '../components/ServiceRecord.astro';
+import BuildDeck from '../components/BuildDeck.astro';
+import { getPortfolioData, partitionSkillGroups } from '../lib/cms';
 
 const data = await getPortfolioData();
 const { profile, projects, organizations, skills } = data;
 const { envGroups, specGroups } = partitionSkillGroups(skills);
 
-const categories = ['ALL', ...Array.from(new Set(projects.map((p) => p.category)))];
 const whatsappDisplay = profile.whatsapp_number.startsWith('62')
   ? `+62 ${profile.whatsapp_number.slice(2, 5)}-${profile.whatsapp_number.slice(5, 9)}-${profile.whatsapp_number.slice(9)}`
   : profile.whatsapp_number;
@@ -56,8 +57,8 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
               <span class="telemetry-value">{profile.location}</span>
             </div>
             <div class="telemetry-cell">
-              <span class="telemetry-label">TIMEZONE</span>
-              <span class="telemetry-value tabular">{profile.timezone}</span>
+              <span class="telemetry-label">ACADEMIC // STANDING</span>
+              <span class="telemetry-value tabular">{profile.education.semester}</span>
             </div>
             <div class="telemetry-cell">
               <span class="telemetry-label">SHIPPED BUILDS</span>
@@ -70,148 +71,19 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
       </div>
     </section>
 
-    <!-- 02 // SELECTED PROJECTS (MATTE OBSIDIAN CONTRAST BAND) -->
-    <section id="projects" class="section-band band-dark dot-grid-dark">
-      <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <p class="sec-kicker"><span class="tabular">02 //</span> SELECTED PROJECTS</p>
-            <h2 class="sec-title">Systems shipped and running.</h2>
-          </div>
-          <span class="sec-counter tabular">{String(projects.length).padStart(2, '0')} RECORDS</span>
-        </div>
+    <!-- 02 // SERVICE RECORD (ACADEMIC HEADER + CHRONOLOGY RAIL) -->
+    <ServiceRecord education={profile.education} organizations={organizations} />
 
-        {categories.length > 2 && (
-          <div class="t-tabs" id="project-tabs" role="tablist" aria-label="Filter projects by category">
-            <span class="t-tabs-pill" aria-hidden="true"></span>
-            {categories.map((cat, idx) => (
-              <button
-                type="button"
-                class="t-tab"
-                data-filter={cat}
-                role="tab"
-                aria-selected={idx === 0 ? 'true' : 'false'}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        )}
+    <!-- 03 // SELECTED WORKS (INTERACTIVE BUILD DECK) -->
+    <BuildDeck projects={projects} />
 
-        <div class="projects-grid" id="projects-grid">
-          {projects.map((project, index) => {
-            const cover = project.screenshots && project.screenshots.length > 0 ? assetUrl(project.screenshots[0]) : null;
-            return (
-              <article class="project-card" data-category={project.category}>
-                <a href={`/projects/${project.slug}`} class="project-card-media" aria-label={`Inspect ${project.title}`}>
-                  {cover ? (
-                    <img src={cover} alt={`${project.title} interface preview`} loading="lazy" decoding="async" />
-                  ) : (
-                    <div class="project-media-placeholder">
-                      <span style="font-family: var(--mono); font-size: 11px; color: var(--dark-ink-3);">
-                        {project.demo_type === 'live-embed' ? 'LIVE WEB DEPLOYMENT' : 'SYSTEM ARCHIVE'}
-                      </span>
-                      <span style="font-family: var(--condensed); font-size: 40px; font-weight: 700; letter-spacing: 0.04em; color: var(--dark-ink); line-height: 1;">
-                        {project.title.toUpperCase()}
-                      </span>
-                      <span style="font-family: var(--mono); font-size: 11px; color: var(--signal);">
-                        {project.demo_url ? project.demo_url.replace(/^https?:\/\//, '') : project.repo_url.replace(/^https?:\/\//, '')}
-                      </span>
-                    </div>
-                  )}
-                  <span class="project-media-badge">
-                    {project.demo_type === 'live-embed' ? 'LIVE DEMO' : 'SCREENSHOTS'}
-                  </span>
-                </a>
-
-                <div class="project-card-body">
-                  <div class="project-meta-row tabular">
-                    <span>{String(index + 1).padStart(2, '0')} // {project.category}</span>
-                    <span>{project.year}</span>
-                  </div>
-
-                  <h3 class="project-title">
-                    <a href={`/projects/${project.slug}`}>{project.title}</a>
-                  </h3>
-
-                  <p class="project-desc">{project.description}</p>
-
-                  <div class="stack-row">
-                    {project.stack.map((tag) => (
-                      <span class="stack-chip">{tag}</span>
-                    ))}
-                  </div>
-
-                  <div class="project-card-foot">
-                    <a href={`/projects/${project.slug}`} class="project-link-primary t-learn">
-                      OPEN CASE
-                      <span class="t-learn-chevron" aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
-                          <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
-                          <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
-                        </svg>
-                      </span>
-                    </a>
-                    {project.repo_url && (
-                      <a href={project.repo_url} target="_blank" rel="noopener" class="project-link-secondary">
-                        SOURCE &#8599;
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-
-    <!-- 03 // EXPERIENCE & ORGANIZATIONS -->
-    <section id="experience" class="section-band">
-      <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <p class="sec-kicker"><span class="tabular">03 //</span> EXPERIENCE &amp; ORGANIZATIONS</p>
-            <h2 class="sec-title">Work and campus leadership.</h2>
-          </div>
-          <span class="sec-counter tabular">{String(organizations.length).padStart(2, '0')} ENTRIES</span>
-        </div>
-
-        <div class="org-list">
-          {organizations.map((org) => (
-            <article class="org-row">
-              <div>
-                <p class="org-period tabular">{org.period}</p>
-                {org.location && <p class="org-loc">{org.location}</p>}
-              </div>
-
-              <div>
-                <h3 class="org-role">{org.role}</h3>
-                <p class="org-name">
-                  {org.organization}{org.division ? ` · ${org.division}` : ''}
-                </p>
-                <p class="org-summary">{org.summary}</p>
-                {org.highlights && org.highlights.length > 0 && (
-                  <ul class="org-highlights">
-                    {org.highlights.map((item) => (
-                      <li>{item}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- 04 // TECHNICAL MATRIX (ENVIRONMENT STRIP + 2x2 SPEC MATRIX) -->
+    <!-- 04 // TECHNICAL MATRIX -->
     <section id="stack" class="section-band dot-grid">
       <div class="wrap">
         <div class="sec-head">
           <div>
             <p class="sec-kicker"><span class="tabular">04 //</span> TECHNICAL MATRIX</p>
-            <h2 class="sec-title">Roles, languages, frameworks, and architecture.</h2>
+            <h2 class="sec-title">Languages, runtimes, and architecture.</h2>
           </div>
           <span class="sec-counter tabular">{String(skills.length).padStart(2, '0')} MODULES</span>
         </div>
@@ -227,8 +99,8 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
                 <ul class="env-pills">
                   {group.items.map((item) => (
                     <li class="env-pill">
+                      <span class="env-pill-dot" aria-hidden="true"></span>
                       <span>{item.name}</span>
-                      {item.level === 'Primary' && <span class="env-pill-dot" title="Primary" aria-label="Primary"></span>}
                     </li>
                   ))}
                 </ul>
@@ -245,7 +117,7 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
                   <h3 class="spec-cat-title">{group.category}</h3>
                   <span class="spec-cat-code tabular">{group.category_code}</span>
                 </div>
-                {group.subtitle && <p class="spec-cat-sub" style="margin-top: 8px;">{group.subtitle}</p>}
+                {group.subtitle && <p class="spec-cat-sub" style="margin-top: 10px;">{group.subtitle}</p>}
               </div>
 
               <ul class="spec-items">
@@ -381,160 +253,145 @@ We reviewed your portfolio and would like to discuss a Backend / Fullstack Softw
 </BaseLayout>
 
 <script>
-  // 18-texts-reveal: 1x staggered Hero entrance on initial load
-  const heroStagger = document.getElementById('hero-stagger');
-  if (heroStagger && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    heroStagger.classList.remove('is-shown');
-    void heroStagger.offsetHeight;
-    requestAnimationFrame(() => heroStagger.classList.add('is-shown'));
-  }
+  let homeAbort: AbortController | null = null;
 
-  // 16-tabs-sliding: sliding Signal Yellow pill for project category tabs
-  const tabBar = document.getElementById('project-tabs');
-  const pill = tabBar?.querySelector<HTMLElement>('.t-tabs-pill');
-  const filterTabs = tabBar ? Array.from(tabBar.querySelectorAll<HTMLButtonElement>('.t-tab')) : [];
-  const cards = document.querySelectorAll<HTMLElement>('.project-card');
+  function initHomePage() {
+    homeAbort?.abort();
+    homeAbort = new AbortController();
+    const { signal } = homeAbort;
 
-  function movePill(tab: HTMLButtonElement | undefined, animate: boolean) {
-    if (!pill || !tab) return;
-    if (!animate) {
-      const prev = pill.style.transition;
-      pill.style.transition = 'none';
-      pill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
-      pill.style.width = `${tab.offsetWidth}px`;
-      pill.style.height = `${tab.offsetHeight}px`;
-      void pill.offsetWidth;
-      pill.style.transition = prev;
-    } else {
-      pill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
-      pill.style.width = `${tab.offsetWidth}px`;
-      pill.style.height = `${tab.offsetHeight}px`;
+    // 18-texts-reveal: 1x staggered Hero entrance
+    const heroStagger = document.getElementById('hero-stagger');
+    if (heroStagger && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      heroStagger.classList.remove('is-shown');
+      void heroStagger.offsetHeight;
+      requestAnimationFrame(() => heroStagger.classList.add('is-shown'));
     }
-  }
 
-  const getActiveTab = () =>
-    filterTabs.find((t) => t.getAttribute('aria-selected') === 'true') || filterTabs[0];
+    // Contact Dispatch Template Composer (05 // DIRECT CONTACT)
+    const dispatchBox = document.querySelector<HTMLElement>('.dispatch-box');
+    const intentBar = document.getElementById('contact-intent-tabs');
+    const intentPill = intentBar?.querySelector<HTMLElement>('.t-tabs-pill');
+    const intentTabs = intentBar ? Array.from(intentBar.querySelectorAll<HTMLButtonElement>('.dispatch-tab')) : [];
+    const senderInput = document.getElementById('dispatch-sender') as HTMLInputElement | null;
+    const subjectInput = document.getElementById('dispatch-subject') as HTMLInputElement | null;
+    const bodyInput = document.getElementById('dispatch-body') as HTMLTextAreaElement | null;
+    const mailtoBtn = document.getElementById('dispatch-mailto') as HTMLAnchorElement | null;
+    const waBtn = document.getElementById('dispatch-wa') as HTMLAnchorElement | null;
+    const copyBtn = document.getElementById('dispatch-copy') as HTMLButtonElement | null;
 
-  filterTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const selected = tab.dataset.filter || 'ALL';
-      filterTabs.forEach((t) => {
-        t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
-      });
-      movePill(tab, true);
-      cards.forEach((card) => {
-        const match = selected === 'ALL' || card.dataset.category === selected;
-        card.style.display = match ? '' : 'none';
-      });
-    });
-  });
+    if (!dispatchBox || !intentBar) return;
 
-  if (tabBar && filterTabs.length > 0) {
-    requestAnimationFrame(() => movePill(getActiveTab(), false));
-    window.addEventListener('resize', () => movePill(getActiveTab(), false));
-  }
+    const PRESETS: Record<string, { subject: string; body: string }> = {
+      internship: {
+        subject: '[Internship Inquiry] Software Engineering Role',
+        body:
+          'Hi Marzhendo,\n\nWe reviewed your portfolio and would like to discuss a Backend / Fullstack Software Engineering internship opportunity with our team. Let us know your availability for an introductory call.',
+      },
+      project: {
+        subject: '[Project Brief] Web / Desktop Software Build',
+        body:
+          'Hi Marzhendo,\n\nWe have a software project scope (backend API / web system / desktop app) and would like to discuss timeline, architecture, and availability with you.',
+      },
+      collab: {
+        subject: '[Collaboration] Technical Discussion / Community',
+        body:
+          'Hi Marzhendo,\n\nSaw your shipped systems and would love to connect regarding a technical collaboration or hackathon / open-source build.',
+      },
+    };
 
-  // Contact Dispatch Template Composer
-  const dispatchBox = document.querySelector<HTMLElement>('.dispatch-box');
-  const intentBar = document.getElementById('contact-intent-tabs');
-  const intentPill = intentBar?.querySelector<HTMLElement>('.t-tabs-pill');
-  const intentTabs = intentBar ? Array.from(intentBar.querySelectorAll<HTMLButtonElement>('.dispatch-tab')) : [];
-  const senderInput = document.getElementById('dispatch-sender') as HTMLInputElement | null;
-  const subjectInput = document.getElementById('dispatch-subject') as HTMLInputElement | null;
-  const bodyInput = document.getElementById('dispatch-body') as HTMLTextAreaElement | null;
-  const mailtoBtn = document.getElementById('dispatch-mailto') as HTMLAnchorElement | null;
-  const waBtn = document.getElementById('dispatch-wa') as HTMLAnchorElement | null;
-  const copyBtn = document.getElementById('dispatch-copy') as HTMLButtonElement | null;
-
-  const PRESETS: Record<string, { subject: string; body: string }> = {
-    internship: {
-      subject: '[Internship Inquiry] Software Engineering Role',
-      body: 'Hi Marzhendo,\n\nWe reviewed your portfolio and would like to discuss a Backend / Fullstack Software Engineering internship opportunity with our team. Let us know your availability for an introductory call.',
-    },
-    project: {
-      subject: '[Project Brief] Web / Desktop Software Build',
-      body: 'Hi Marzhendo,\n\nWe have a software project (API backend, web app, or offline desktop tool) and would like to share the scope, timeline, and technical requirements with you.',
-    },
-    collab: {
-      subject: '[Collaboration] Technical Discussion',
-      body: 'Hi Marzhendo,\n\nI saw your work on systems architecture and applied AI and would love to connect regarding a technical collaboration or engineering discussion.',
-    },
-  };
-
-  function moveIntentPill(tab: HTMLButtonElement | undefined, animate: boolean) {
-    if (!intentPill || !tab) return;
-    if (!animate) {
-      const prev = intentPill.style.transition;
-      intentPill.style.transition = 'none';
-      intentPill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
-      intentPill.style.width = `${tab.offsetWidth}px`;
-      intentPill.style.height = `${tab.offsetHeight}px`;
-      void intentPill.offsetWidth;
-      intentPill.style.transition = prev;
-    } else {
-      intentPill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
-      intentPill.style.width = `${tab.offsetWidth}px`;
-      intentPill.style.height = `${tab.offsetHeight}px`;
-    }
-  }
-
-  function syncDispatchLinks() {
-    if (!dispatchBox) return;
-    const email = dispatchBox.dataset.email || '';
-    const wa = dispatchBox.dataset.wa || '';
-    const sender = senderInput?.value.trim() || '';
-    const subject = subjectInput?.value.trim() || 'Technical Inquiry';
-    const rawBody = bodyInput?.value.trim() || '';
-    const signedBody = sender ? `${rawBody}\n\n— ${sender}` : rawBody;
-
-    if (mailtoBtn) {
-      mailtoBtn.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(signedBody)}`;
-    }
-    if (waBtn) {
-      const waText = `${subject}\n\n${signedBody}`;
-      waBtn.href = `https://wa.me/${wa}?text=${encodeURIComponent(waText)}`;
-    }
-  }
-
-  intentTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const key = tab.dataset.intent || 'internship';
-      const preset = PRESETS[key];
-      intentTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
-      moveIntentPill(tab, true);
-      if (preset && subjectInput && bodyInput) {
-        subjectInput.value = preset.subject;
-        bodyInput.value = preset.body;
+    function moveIntentPill(tab: HTMLButtonElement | undefined, animate: boolean) {
+      if (!intentPill || !tab) return;
+      if (!animate) {
+        const prev = intentPill.style.transition;
+        intentPill.style.transition = 'none';
+        intentPill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+        intentPill.style.width = `${tab.offsetWidth}px`;
+        intentPill.style.height = `${tab.offsetHeight}px`;
+        void intentPill.offsetWidth;
+        intentPill.style.transition = prev;
+      } else {
+        intentPill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+        intentPill.style.width = `${tab.offsetWidth}px`;
+        intentPill.style.height = `${tab.offsetHeight}px`;
       }
-      syncDispatchLinks();
-    });
-  });
-
-  [senderInput, subjectInput, bodyInput].forEach((el) => {
-    el?.addEventListener('input', syncDispatchLinks);
-  });
-
-  copyBtn?.addEventListener('click', async () => {
-    const sender = senderInput?.value.trim() || '';
-    const subject = subjectInput?.value.trim() || '';
-    const rawBody = bodyInput?.value.trim() || '';
-    const fullText = `Subject: ${subject}\n\n${rawBody}${sender ? `\n\n— ${sender}` : ''}`;
-    try {
-      await navigator.clipboard.writeText(fullText);
-      copyBtn.textContent = 'Copied';
-      window.setTimeout(() => { copyBtn.textContent = 'Copy Text'; }, 2000);
-    } catch {
-      copyBtn.textContent = 'Select & Copy';
-      window.setTimeout(() => { copyBtn.textContent = 'Copy Text'; }, 2000);
     }
-  });
 
-  if (intentBar && intentTabs.length > 0) {
-    requestAnimationFrame(() => moveIntentPill(intentTabs[0], false));
-    window.addEventListener('resize', () => {
-      const current = intentTabs.find((t) => t.getAttribute('aria-selected') === 'true') || intentTabs[0];
-      moveIntentPill(current, false);
+    function syncDispatchLinks() {
+      if (!dispatchBox) return;
+      const email = dispatchBox.dataset.email || '';
+      const wa = dispatchBox.dataset.wa || '';
+      const sender = senderInput?.value.trim() || '';
+      const subject = subjectInput?.value.trim() || 'Technical Inquiry';
+      const rawBody = bodyInput?.value.trim() || '';
+      const signedBody = sender ? `${rawBody}\n\n— ${sender}` : rawBody;
+
+      if (mailtoBtn) {
+        mailtoBtn.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(signedBody)}`;
+      }
+      if (waBtn) {
+        const waText = `${subject}\n\n${signedBody}`;
+        waBtn.href = `https://wa.me/${wa}?text=${encodeURIComponent(waText)}`;
+      }
+    }
+
+    intentTabs.forEach((tab) => {
+      tab.addEventListener(
+        'click',
+        () => {
+          const key = tab.dataset.intent || 'internship';
+          const preset = PRESETS[key];
+          intentTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+          moveIntentPill(tab, true);
+          if (preset && subjectInput && bodyInput) {
+            subjectInput.value = preset.subject;
+            bodyInput.value = preset.body;
+          }
+          syncDispatchLinks();
+        },
+        { signal }
+      );
     });
+
+    [senderInput, subjectInput, bodyInput].forEach((el) => {
+      el?.addEventListener('input', syncDispatchLinks, { signal });
+    });
+
+    copyBtn?.addEventListener(
+      'click',
+      async () => {
+        const sender = senderInput?.value.trim() || '';
+        const subject = subjectInput?.value.trim() || '';
+        const rawBody = bodyInput?.value.trim() || '';
+        const fullText = `Subject: ${subject}\n\n${rawBody}${sender ? `\n\n— ${sender}` : ''}`;
+        try {
+          await navigator.clipboard.writeText(fullText);
+          copyBtn.textContent = 'Copied';
+          window.setTimeout(() => { copyBtn.textContent = 'Copy Text'; }, 2000);
+        } catch {
+          copyBtn.textContent = 'Select & Copy';
+          window.setTimeout(() => { copyBtn.textContent = 'Copy Text'; }, 2000);
+        }
+      },
+      { signal }
+    );
+
+    if (intentTabs.length > 0) {
+      requestAnimationFrame(() => moveIntentPill(intentTabs[0], false));
+      window.addEventListener(
+        'resize',
+        () => {
+          const current = intentTabs.find((t) => t.getAttribute('aria-selected') === 'true') || intentTabs[0];
+          moveIntentPill(current, false);
+        },
+        { signal }
+      );
+    }
+    syncDispatchLinks();
   }
-  syncDispatchLinks();
+
+  document.addEventListener('astro:page-load', initHomePage);
+  document.addEventListener('astro:before-swap', () => {
+    homeAbort?.abort();
+  });
 </script>

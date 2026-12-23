@@ -25,6 +25,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       return json({ error: 'Organization and role are required.' }, 400);
     }
 
+    const rawType = String(body.entry_type || 'organization').trim().toLowerCase();
+    const entry_type =
+      rawType === 'internship' || rawType === 'academic' ? rawType : 'organization';
+
     const payload = {
       organization,
       role,
@@ -35,6 +39,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       highlights: Array.isArray(body.highlights)
         ? body.highlights.map((h: unknown) => String(h).trim()).filter(Boolean)
         : String(body.highlights || '').split('\n').map((h) => h.trim()).filter(Boolean),
+      entry_type,
       sort_order: Number(body.sort_order ?? 0),
     };
 

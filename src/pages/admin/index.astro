@@ -117,6 +117,58 @@ const { profile, projects, organizations, skills, source } = data;
                     <button type="button" id="proj-upload-btn" class="btn-sm">UPLOAD IMAGE &rarr;</button>
                   </div>
                 </div>
+
+                <details class="form-field full" style="border: 1px solid var(--dark-line-strong); padding: 14px; background: var(--dark-bg);">
+                  <summary style="cursor: pointer; font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--signal);">
+                    CASE DOSSIER // STAR BRIEFING, ARCHITECTURE &amp; STACK RATIONALE
+                  </summary>
+                  <div class="form-grid" style="margin-top: 14px;">
+                    <div class="form-field">
+                      <label class="form-label" for="proj-cs-role">Role / Ownership</label>
+                      <input class="form-input" id="proj-cs-role" name="cs_role" placeholder="e.g. Cloud & Backend Architect" />
+                    </div>
+                    <div class="form-field">
+                      <label class="form-label" for="proj-cs-timeline">Build Timeline</label>
+                      <input class="form-input" id="proj-cs-timeline" name="cs_timeline" placeholder="e.g. 2026 · 6 WEEKS" />
+                    </div>
+                    <div class="form-field full">
+                      <label class="form-label" for="proj-cs-outcome">Headline Outcome</label>
+                      <input class="form-input" id="proj-cs-outcome" name="cs_outcome" placeholder="One-line technical impact summary" />
+                    </div>
+                    <div class="form-field full">
+                      <label class="form-label" for="proj-cs-situation">S // Situation (Problem Context)</label>
+                      <textarea class="form-textarea" id="proj-cs-situation" name="cs_situation" rows="2"></textarea>
+                    </div>
+                    <div class="form-field full">
+                      <label class="form-label" for="proj-cs-task">T // Task (Engineering Goal)</label>
+                      <textarea class="form-textarea" id="proj-cs-task" name="cs_task" rows="2"></textarea>
+                    </div>
+                    <div class="form-field full">
+                      <label class="form-label" for="proj-cs-action">A // Action (Implementation)</label>
+                      <textarea class="form-textarea" id="proj-cs-action" name="cs_action" rows="2"></textarea>
+                    </div>
+                    <div class="form-field full">
+                      <label class="form-label" for="proj-cs-result">R // Result (Verified Impact)</label>
+                      <textarea class="form-textarea" id="proj-cs-result" name="cs_result" rows="2"></textarea>
+                    </div>
+                    <div class="form-field full">
+                      <label class="form-label" for="proj-cs-metrics">Result Metrics / Highlights (one per line)</label>
+                      <textarea class="form-textarea" id="proj-cs-metrics" name="cs_metrics" rows="2" placeholder="Atomic single-vote DB transaction"></textarea>
+                    </div>
+                    <div class="form-field full">
+                      <label class="form-label" for="proj-cs-rationale">Stack Rationale (one per line: Tech | Responsibility)</label>
+                      <textarea class="form-textarea" id="proj-cs-rationale" name="cs_stack_rationale" rows="3" placeholder="Rust | Integer basis-point budgeting engine"></textarea>
+                    </div>
+                    <div class="form-field full">
+                      <label class="form-label" for="proj-cs-arch">Architecture Nodes (one per line: ID | Layer | Label | Detail)</label>
+                      <textarea class="form-textarea" id="proj-cs-arch" name="cs_arch_nodes" rows="3" placeholder="N-01 | CLIENT | React Workspace | Dashboard & charts"></textarea>
+                    </div>
+                    <div class="form-field full">
+                      <label class="form-label" for="proj-cs-flow">System Flow Steps (one per line: 01 | Title | Detail)</label>
+                      <textarea class="form-textarea" id="proj-cs-flow" name="cs_flow_steps" rows="3" placeholder="01 | Request Ingress | Load balancer routes API call"></textarea>
+                    </div>
+                  </div>
+                </details>
               </div>
 
               <div class="form-actions">
@@ -196,6 +248,14 @@ const { profile, projects, organizations, skills, source } = data;
                 <div class="form-field full">
                   <label class="form-label" for="org-highlights">Highlights (one bullet per line)</label>
                   <textarea class="form-textarea" id="org-highlights" name="highlights" placeholder="Built internal ERP used by 60+ active members"></textarea>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="org-entry-type">Timeline Type</label>
+                  <select class="form-select" id="org-entry-type" name="entry_type">
+                    <option value="internship">Internship</option>
+                    <option value="organization" selected>Organization / UKM</option>
+                    <option value="academic">Academic Milestone</option>
+                  </select>
                 </div>
                 <div class="form-field">
                   <label class="form-label" for="org-order">Sort Order</label>
@@ -384,6 +444,36 @@ const { profile, projects, organizations, skills, source } = data;
                 <label class="form-label" for="prof-wa">WhatsApp Number (digits only, e.g. 62851...)</label>
                 <input class="form-input" id="prof-wa" name="whatsapp_number" value={profile.whatsapp_number} />
               </div>
+
+              <div class="form-field full" style="border-top: 1px solid var(--dark-line-strong); padding-top: 16px; margin-top: 6px;">
+                <p style="font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--signal); margin-bottom: 4px;">
+                  SERVICE RECORD // ACADEMIC HEADER
+                </p>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-edu-uni">University</label>
+                <input class="form-input" id="prof-edu-uni" name="edu_university" value={profile.education.university} />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-edu-degree">Degree / Major</label>
+                <input class="form-input" id="prof-edu-degree" name="edu_degree" value={profile.education.degree} />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-edu-semester">Current Semester</label>
+                <input class="form-input" id="prof-edu-semester" name="edu_semester" value={profile.education.semester} />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-edu-period">Academic Period</label>
+                <input class="form-input" id="prof-edu-period" name="edu_period" value={profile.education.period} />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-edu-loc">Campus Location</label>
+                <input class="form-input" id="prof-edu-loc" name="edu_location" value={profile.education.location} />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="prof-edu-focus">Focus Tracks (comma separated)</label>
+                <input class="form-input" id="prof-edu-focus" name="edu_focus_areas" value={profile.education.focus_areas.join(', ')} />
+              </div>
             </div>
 
             <div class="form-actions">
@@ -524,6 +614,26 @@ const { profile, projects, organizations, skills, source } = data;
       (document.getElementById('proj-repo-url') as HTMLInputElement).value = p.repo_url || '';
       (document.getElementById('proj-screenshots') as HTMLTextAreaElement).value = (p.screenshots || []).join('\n');
       (document.getElementById('proj-order') as HTMLInputElement).value = String(p.sort_order ?? 0);
+
+      const cs = p.case_study || null;
+      (document.getElementById('proj-cs-role') as HTMLInputElement).value = cs?.role || '';
+      (document.getElementById('proj-cs-timeline') as HTMLInputElement).value = cs?.timeline || '';
+      (document.getElementById('proj-cs-outcome') as HTMLInputElement).value = cs?.outcome || '';
+      (document.getElementById('proj-cs-situation') as HTMLTextAreaElement).value = cs?.star?.situation || '';
+      (document.getElementById('proj-cs-task') as HTMLTextAreaElement).value = cs?.star?.task || '';
+      (document.getElementById('proj-cs-action') as HTMLTextAreaElement).value = cs?.star?.action || '';
+      (document.getElementById('proj-cs-result') as HTMLTextAreaElement).value = cs?.star?.result || '';
+      (document.getElementById('proj-cs-metrics') as HTMLTextAreaElement).value = (cs?.star?.metrics || []).join('\n');
+      (document.getElementById('proj-cs-rationale') as HTMLTextAreaElement).value = (cs?.stack_rationale || [])
+        .map((r: { tech: string; role: string }) => `${r.tech} | ${r.role}`)
+        .join('\n');
+      (document.getElementById('proj-cs-arch') as HTMLTextAreaElement).value = (cs?.architecture_nodes || [])
+        .map((n: { id: string; layer: string; label: string; detail: string }) => `${n.id} | ${n.layer} | ${n.label} | ${n.detail}`)
+        .join('\n');
+      (document.getElementById('proj-cs-flow') as HTMLTextAreaElement).value = (cs?.system_flow || [])
+        .map((s: { step: string; title: string; detail: string }) => `${s.step} | ${s.title} | ${s.detail}`)
+        .join('\n');
+
       const heading = document.getElementById('project-form-heading');
       if (heading) heading.textContent = `EDITING // ${p.title}`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -578,6 +688,7 @@ const { profile, projects, organizations, skills, source } = data;
       (document.getElementById('org-location') as HTMLInputElement).value = o.location || '';
       (document.getElementById('org-summary') as HTMLTextAreaElement).value = o.summary || '';
       (document.getElementById('org-highlights') as HTMLTextAreaElement).value = (o.highlights || []).join('\n');
+      (document.getElementById('org-entry-type') as HTMLSelectElement).value = o.entry_type || 'organization';
       (document.getElementById('org-order') as HTMLInputElement).value = String(o.sort_order ?? 0);
       const heading = document.getElementById('org-form-heading');
       if (heading) heading.textContent = `EDITING // ${o.role}`;

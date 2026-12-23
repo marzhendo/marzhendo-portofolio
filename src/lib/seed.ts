@@ -1,4 +1,5 @@
 import type { Profile, Project, Organization, SkillItem } from './types';
+import { seedCaseStudies } from './case-studies';
 
 export const seedProfile: Profile = {
   id: 1,
@@ -6,7 +7,7 @@ export const seedProfile: Profile = {
   codename: 'MARZHENDO // 01',
   eyebrow: 'INFORMATICS ENGINEERING // TELKOM UNIVERSITY PURWOKERTO',
   headline: 'Backend systems, local-first desktop software, and applied AI.',
-  bio: 'Fourth-semester Informatics Engineering student in Purwokerto. I build production APIs in Go and Python, offline desktop tools in Rust and Wails, and internal web systems used by student organizations and local businesses.',
+  bio: 'Fifth-semester Informatics Engineering student in Purwokerto. I build production APIs in Go and Python, offline desktop tools in Rust and Wails, and internal web systems used by student organizations and local businesses.',
   location: 'Purwokerto, Central Java',
   timezone: 'UTC+7',
   status_badge: 'OPEN TO INTERNSHIP',
@@ -19,6 +20,14 @@ export const seedProfile: Profile = {
   github_url: 'https://github.com/marzhendo',
   linkedin_url: 'https://linkedin.com/in/marzhendo',
   whatsapp_number: '6285156975860',
+  education: {
+    university: 'Telkom University Purwokerto',
+    degree: 'B.Sc. Informatics Engineering',
+    semester: 'Semester 5',
+    period: '2024 — PRESENT',
+    location: 'Purwokerto, Central Java',
+    focus_areas: ['Backend', 'Cloud Engineering', 'AI'],
+  },
 };
 
 export const seedProjects: Project[] = [
@@ -46,6 +55,7 @@ export const seedProjects: Project[] = [
     repo_url: 'https://github.com/marzhendo/e-voting-pemira',
     featured: true,
     sort_order: 1,
+    case_study: seedCaseStudies['e-voting-pemira'],
   },
   {
     id: 'seed-fintel',
@@ -70,6 +80,7 @@ export const seedProjects: Project[] = [
     repo_url: 'https://github.com/marzhendo/Fintel',
     featured: true,
     sort_order: 2,
+    case_study: seedCaseStudies['fintel'],
   },
   {
     id: 'seed-motorent',
@@ -95,6 +106,7 @@ export const seedProjects: Project[] = [
     repo_url: 'https://github.com/marzhendo/MotoRent-Cloud',
     featured: true,
     sort_order: 3,
+    case_study: seedCaseStudies['motorent-cloud'],
   },
   {
     id: 'seed-minictf',
@@ -116,6 +128,7 @@ export const seedProjects: Project[] = [
     repo_url: 'https://github.com/marzhendo/mini-ctf-generatics',
     featured: true,
     sort_order: 4,
+    case_study: seedCaseStudies['mini-ctf-generatics'],
   },
   {
     id: 'seed-1',
@@ -132,6 +145,7 @@ export const seedProjects: Project[] = [
     repo_url: 'https://github.com/marzhendo/get-ur-ats',
     featured: true,
     sort_order: 5,
+    case_study: seedCaseStudies['get-ur-ats'],
   },
   {
     id: 'seed-2',
@@ -147,7 +161,8 @@ export const seedProjects: Project[] = [
     screenshots: [],
     repo_url: 'https://github.com/marzhendo/perintis',
     featured: true,
-    sort_order: 2,
+    sort_order: 6,
+    case_study: seedCaseStudies['perintis'],
   },
   {
     id: 'seed-3',
@@ -177,7 +192,8 @@ export const seedProjects: Project[] = [
     ],
     repo_url: 'https://github.com/marzhendo/toko-jadi-pos',
     featured: true,
-    sort_order: 3,
+    sort_order: 7,
+    case_study: seedCaseStudies['toko-jadi-pos'],
   },
   {
     id: 'seed-4',
@@ -202,7 +218,8 @@ export const seedProjects: Project[] = [
     ],
     repo_url: 'https://github.com/marzhendo/HMIF-ERP',
     featured: true,
-    sort_order: 4,
+    sort_order: 8,
+    case_study: seedCaseStudies['hmif-erp'],
   },
   {
     id: 'seed-5',
@@ -221,7 +238,8 @@ export const seedProjects: Project[] = [
     ],
     repo_url: 'https://github.com/marzhendo/PurePress',
     featured: true,
-    sort_order: 5,
+    sort_order: 9,
+    case_study: seedCaseStudies['purepress'],
   },
   {
     id: 'seed-6',
@@ -242,7 +260,8 @@ export const seedProjects: Project[] = [
     ],
     repo_url: 'https://github.com/marzhendo/VaultKey',
     featured: true,
-    sort_order: 6,
+    sort_order: 10,
+    case_study: seedCaseStudies['vaultkey'],
   },
 ];
 
@@ -258,6 +277,7 @@ export const seedOrganizations: Organization[] = [
       'Contributing to internal IT and software engineering initiatives during an active internship at Telkomsel.',
     highlights: [],
     sort_order: 1,
+    entry_type: 'internship',
   },
   {
     id: 'org-2',
@@ -275,9 +295,26 @@ export const seedOrganizations: Organization[] = [
       'Head of Logistics (Ngafirmatics Iftar Gathering): Audited venue and equipment needs early so all gear was in place ahead of the gathering.',
     ],
     sort_order: 2,
+    entry_type: 'organization',
   },
   {
     id: 'org-3',
+    organization: 'UKM Basket TUP',
+    role: 'Treasurer II (Bendahara 2)',
+    division: 'Student Activity Unit · Telkom University Purwokerto',
+    period: '2026 — 2027',
+    location: 'Purwokerto, ID',
+    summary:
+      'Managed operational treasury, member dues tracking, and budget reconciliation for campus basketball training and tournament activities.',
+    highlights: [
+      'Maintained transparent cash-in and cash-out ledgers for routine training sessions, equipment upkeep, and tournament registrations.',
+      'Coordinated with Treasurer I and event leads to prepare activity budget plans (RAB) and post-event financial reports (LPJ).',
+    ],
+    sort_order: 3,
+    entry_type: 'organization',
+  },
+  {
+    id: 'org-4',
     organization: 'HMIF IT Telkom Purwokerto',
     role: 'Staff, Interest & Talent (Minat dan Bakat)',
     division: 'Informatics Student Association',
@@ -291,7 +328,8 @@ export const seedOrganizations: Organization[] = [
       'Security Coordinator (INFENTRA): Set up crowd-flow guidelines and coordinated safety personnel for a campus cybersecurity and console tournament.',
       'Event & Logistics Staff (Welcoming Party & PEMIRA): Handled venue setup, on-site troubleshooting, equipment prep, and formal correspondence.',
     ],
-    sort_order: 3,
+    sort_order: 4,
+    entry_type: 'organization',
   },
 ];
 

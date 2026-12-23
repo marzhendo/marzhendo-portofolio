@@ -17,10 +17,27 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
   try {
     const body = await request.json();
+    const focusRaw = body.edu_focus_areas ?? body.education?.focus_areas;
+    const focus_areas = Array.isArray(focusRaw)
+      ? focusRaw.map((f: unknown) => String(f).trim()).filter(Boolean)
+      : String(focusRaw || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+    const education = {
+      university: String(body.edu_university ?? body.education?.university ?? 'Telkom University Purwokerto').trim(),
+      degree: String(body.edu_degree ?? body.education?.degree ?? 'B.Sc. Informatics Engineering').trim(),
+      semester: String(body.edu_semester ?? body.education?.semester ?? 'Semester 5').trim(),
+      period: String(body.edu_period ?? body.education?.period ?? '2024 — PRESENT').trim(),
+      location: String(body.edu_location ?? body.education?.location ?? 'Purwokerto, Central Java').trim(),
+      focus_areas: focus_areas.length > 0 ? focus_areas : ['Backend', 'Cloud Engineering', 'AI'],
+    };
+
     const payload = {
       id: 1,
       full_name: String(body.full_name || '').trim(),
-      codename: String(body.codename || 'MARZHENDO.DEV').trim(),
+      codename: String(body.codename || 'MARZHENDO // 01').trim(),
       eyebrow: String(body.eyebrow || '').trim(),
       headline: String(body.headline || '').trim(),
       bio: String(body.bio || '').trim(),
@@ -36,6 +53,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       github_url: String(body.github_url || '').trim(),
       linkedin_url: String(body.linkedin_url || '').trim(),
       whatsapp_number: String(body.whatsapp_number || '').trim(),
+      education,
       updated_at: new Date().toISOString(),
     };
 

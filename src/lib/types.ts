@@ -1,4 +1,14 @@
 export type DemoType = 'live-embed' | 'showcase-only';
+export type TimelineEntryType = 'internship' | 'organization' | 'academic';
+
+export interface EducationInfo {
+  university: string;
+  degree: string;
+  semester: string;
+  period: string;
+  location: string;
+  focus_areas: string[];
+}
 
 export interface Profile {
   id: number;
@@ -19,6 +29,43 @@ export interface Profile {
   github_url: string;
   linkedin_url: string;
   whatsapp_number: string;
+  education: EducationInfo;
+}
+
+export interface StarBriefing {
+  situation: string;
+  task: string;
+  action: string;
+  result: string;
+  metrics?: string[];
+}
+
+export interface StackRationaleItem {
+  tech: string;
+  role: string;
+}
+
+export interface ArchitectureNode {
+  id: string;
+  label: string;
+  layer: string;
+  detail: string;
+}
+
+export interface SystemFlowStep {
+  step: string;
+  title: string;
+  detail: string;
+}
+
+export interface CaseStudy {
+  role: string;
+  timeline: string;
+  outcome: string;
+  star: StarBriefing;
+  stack_rationale: StackRationaleItem[];
+  architecture_nodes: ArchitectureNode[];
+  system_flow: SystemFlowStep[];
 }
 
 export interface Project {
@@ -35,6 +82,7 @@ export interface Project {
   repo_url: string;
   featured: boolean;
   sort_order: number;
+  case_study?: CaseStudy | null;
 }
 
 export interface Organization {
@@ -47,6 +95,7 @@ export interface Organization {
   summary: string;
   highlights: string[];
   sort_order: number;
+  entry_type?: TimelineEntryType;
 }
 
 export interface SkillItem {

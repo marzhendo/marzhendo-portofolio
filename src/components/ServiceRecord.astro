@@ -1,0 +1,228 @@
+---
+import type { EducationInfo, Organization } from '../lib/types';
+import { computeDurationLabel } from '../lib/cms';
+
+interface Props {
+  education: EducationInfo;
+  organizations: Organization[];
+}
+
+const { education, organizations } = Astro.props;
+
+const entryTypeLabel = (type?: string) => {
+  if (type === 'internship') return 'INTERNSHIP';
+  if (type === 'academic') return 'ACADEMIC';
+  return 'ORGANIZATION';
+};
+---
+
+<section id="service-record" class="section-band service-record-section">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="sec-kicker"><span class="tabular">02 //</span> SERVICE RECORD</p>
+        <h2 class="sec-title">Academic foundation &amp; field chronology.</h2>
+      </div>
+      <span class="sec-counter tabular">{String(organizations.length + 1).padStart(2, '0')} NODES</span>
+    </div>
+
+    <!-- Academic Header Bar (connected directly to the Chronology Rail) -->
+    <div class="hud-frame academic-header">
+      <div class="academic-main">
+        <div class="academic-kicker-row">
+          <span class="academic-status-dot" aria-hidden="true"></span>
+          <span class="academic-kicker">ACADEMIC STATUS // ACTIVE ENROLLMENT</span>
+        </div>
+        <h3 class="academic-uni">{education.university}</h3>
+        <p class="academic-degree">
+          {education.degree} &middot; {education.location}
+        </p>
+      </div>
+
+      <div class="academic-meta-grid">
+        <div class="academic-meta-cell">
+          <span class="academic-meta-label">STANDING</span>
+          <span class="academic-semester-pill">{education.semester}</span>
+        </div>
+        <div class="academic-meta-cell">
+          <span class="academic-meta-label">PERIOD</span>
+          <span class="academic-meta-val tabular">{education.period}</span>
+        </div>
+        <div class="academic-meta-cell academic-focus-cell">
+          <span class="academic-meta-label">FOCUS TRACKS</span>
+          <ul class="academic-focus-list">
+            {education.focus_areas.map((track) => (
+              <li class="academic-focus-tag">{track}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Continuous Chronology Rail -->
+    <div class="chronology-rail" id="chronology-rail">
+      <div class="chronology-spine" aria-hidden="true">
+        <span class="chronology-spine-base"></span>
+        <span class="chronology-spine-fill" id="chronology-spine-fill"></span>
+      </div>
+
+      <ol class="chronology-list">
+        {organizations.map((entry, idx) => {
+          const duration = computeDurationLabel(entry.period);
+          const typeKey = entry.entry_type || 'organization';
+          const isActive = duration === 'ACTIVE';
+          return (
+            <li class="chronology-item" data-timeline-item>
+              <span
+                class={`chronology-node ${typeKey === 'internship' ? 'is-priority' : ''}`}
+                aria-hidden="true"
+                data-timeline-node
+              ></span>
+
+              <article class="chronology-card">
+                <div class="chronology-card-top">
+                  <div class="chronology-badges">
+                    <span class={`chronology-type-tag is-${typeKey}`}>
+                      {String(idx + 1).padStart(2, '0')} // {entryTypeLabel(typeKey)}
+                    </span>
+                    <span class={`chronology-duration-tag tabular ${isActive ? 'is-active' : ''}`}>
+                      {duration}
+                    </span>
+                  </div>
+                  <div class="chronology-time-meta">
+                    <span class="chronology-period tabular">{entry.period}</span>
+                    {entry.location && <span class="chronology-loc">{entry.location}</span>}
+                  </div>
+                </div>
+
+                <h3 class="chronology-role">{entry.role}</h3>
+                <p class="chronology-org">
+                  {entry.organization}{entry.division ? ` · ${entry.division}` : ''}
+                </p>
+
+                {entry.summary && <p class="chronology-summary">{entry.summary}</p>}
+
+                {entry.highlights && entry.highlights.length > 0 && (
+                  <ul class="chronology-highlights">
+                    {entry.highlights.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            </li>
+          );
+        })}
+
+        <!-- Academic Enrollment Origin Anchor -->
+        <li class="chronology-item is-origin" data-timeline-item>
+          <span class="chronology-node is-origin-node" aria-hidden="true" data-timeline-node></span>
+          <div class="chronology-origin-bar">
+            <div class="chronology-badges">
+              <span class="chronology-type-tag is-academic">
+                {String(organizations.length + 1).padStart(2, '0')} // ENROLLMENT ORIGIN
+              </span>
+              <span class="chronology-duration-tag tabular is-active">{education.semester.toUpperCase()}</span>
+            </div>
+            <p class="chronology-origin-title">
+              Matriculated in {education.degree} &mdash; {education.university}
+            </p>
+            <span class="chronology-period tabular">{education.period}</span>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  let recordCtx: gsap.Context | null = null;
+  let recordMm: gsap.MatchMedia | null = null;
+
+  function initServiceRecord() {
+    recordCtx?.revert();
+    recordMm?.revert();
+    recordCtx = null;
+    recordMm = null;
+
+    const rail = document.getElementById('chronology-rail');
+    const spineFill = document.getElementById('chronology-spine-fill');
+    if (!rail || !spineFill) return;
+
+    const items = Array.from(rail.querySelectorAll<HTMLElement>('[data-timeline-item]'));
+    const nodes = Array.from(rail.querySelectorAll<HTMLElement>('[data-timeline-node]'));
+
+    recordMm = gsap.matchMedia();
+
+    recordMm.add('(prefers-reduced-motion: no-preference)', () => {
+      recordCtx = gsap.context(() => {
+        // Scroll-drawn continuous timeline rail (GPU transform scaleY only)
+        gsap.fromTo(
+          spineFill,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: rail,
+              start: 'top 68%',
+              end: 'bottom 74%',
+              scrub: 0.45,
+            },
+          }
+        );
+
+        items.forEach((item, i) => {
+          const card = item.querySelector('.chronology-card, .chronology-origin-bar');
+          const node = nodes[i];
+
+          if (card) {
+            gsap.fromTo(
+              card,
+              { opacity: 0, y: 18 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.48,
+                ease: 'power2.out',
+                clearProps: 'transform',
+                scrollTrigger: {
+                  trigger: item,
+                  start: 'top 84%',
+                  once: true,
+                },
+              }
+            );
+          }
+
+          if (node) {
+            ScrollTrigger.create({
+              trigger: item,
+              start: 'top 68%',
+              onEnter: () => node.classList.add('is-reached'),
+              onLeaveBack: () => node.classList.remove('is-reached'),
+            });
+          }
+        });
+      }, rail);
+    });
+
+    recordMm.add('(prefers-reduced-motion: reduce)', () => {
+      gsap.set(spineFill, { scaleY: 1 });
+      nodes.forEach((n) => n.classList.add('is-reached'));
+    });
+  }
+
+  document.addEventListener('astro:page-load', initServiceRecord);
+  document.addEventListener('astro:before-swap', () => {
+    recordCtx?.revert();
+    recordMm?.revert();
+    recordCtx = null;
+    recordMm = null;
+  });
+</script>
