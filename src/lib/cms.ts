@@ -1,3 +1,4 @@
+import { safeUrl } from './validation';
 import { createPublicClient } from './supabase';
 import { seedOrganizations, seedProfile, seedProjects, seedSkills } from './seed';
 import type {
@@ -12,7 +13,13 @@ import type {
   TimelineEntryType,
 } from './types';
 
-const SCREENSHOT_REV = '20261207';
+const SCREENSHOT_REV = '20261225';
+const localScreens = new Set(seedProjects.flatMap(project => project.screenshots));
+
+export function previewUrl(src: string, size: 'card' | 'thumb'): string {
+  if (!localScreens.has(src) || !src.startsWith('/screenshots/') || !src.endsWith('.png')) return assetUrl(src);
+  return `/previews/${size}${src}.webp?v=${SCREENSHOT_REV}`;
+}
 
 /** Appends a cache-busting revision token to local static screenshot URLs. */
 export function assetUrl(src: string): string {
@@ -143,152 +150,108 @@ export function computeDurationLabel(period: string): string {
   return `${diffYrs} YR TERM`;
 }
 
-export async function getPortfolioData(): Promise<PortfolioData> {
-  const client = createPublicClient();
-  if (!client) {
-    return {
-      profile: seedProfile,
-      projects: seedProjects,
-      organizations: seedOrganizations,
-      skills: seedSkills,
-      source: 'seed',
-    };
-  }
-
+async function readTable<T>(request: PromiseLike<{data: T | null; error: unknown}>) {
   try {
-    const [profileRes, projectsRes, orgsRes, skillsRes] = await Promise.all([
-      client.from('profile').select('*').eq('id', 1).maybeSingle(),
-      client.from('projects').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
-      client.from('organizations').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
-      client.from('skills').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-    ]);
-
-    const anyError = profileRes.error || projectsRes.error || orgsRes.error || skillsRes.error;
-    if (anyError) {
-      console.warn('[CMS] Falling back to local seed data:', anyError.message);
-      return {
-        profile: seedProfile,
-        projects: seedProjects,
-        organizations: seedOrganizations,
-        skills: seedSkills,
-        source: 'seed',
-      };
-    }
-
-    const rawProfile = profileRes.data ? { ...seedProfile, ...profileRes.data } : seedProfile;
-    const profile: Profile = {
-      ...rawProfile,
-      codename:
-        !rawProfile.codename || rawProfile.codename === 'MARZHENDO.DEV'
-          ? 'MARZHENDO // 01'
-          : rawProfile.codename,
-      motto_quote: rawProfile.motto_quote || seedProfile.motto_quote,
-      motto_author: rawProfile.motto_author || seedProfile.motto_author,
-      photo_url:
-        !rawProfile.photo_url || rawProfile.photo_url === '/src/photo.jpg'
-          ? '/src/marzhendo-cutout.png'
-          : rawProfile.photo_url,
-      education: normalizeEducation((profileRes.data as Record<string, unknown> | null)?.education),
-    };
-
-    const seedBySlug = new Map(seedProjects.map((sp) => [sp.slug, sp]));
-    const projects: Project[] = (projectsRes.data && projectsRes.data.length > 0)
-      ? projectsRes.data.map((p: Record<string, unknown>) => {
-          const slug = String(p.slug);
-          const seedFallback = seedBySlug.get(slug);
-          return {
-            id: String(p.id),
-            slug,
-            title: String(p.title),
-            year: String(p.year || '2026'),
-            category: String(p.category || 'SOFTWARE'),
-            description: String(p.description || ''),
-            stack: Array.isArray(p.stack) ? (p.stack as string[]) : [],
-            demo_type: p.demo_type === 'live-embed' ? 'live-embed' : 'showcase-only',
-            demo_url: p.demo_url ? String(p.demo_url) : null,
-            screenshots: Array.isArray(p.screenshots) ? (p.screenshots as string[]) : [],
-            repo_url: String(p.repo_url || ''),
-            featured: Boolean(p.featured ?? true),
-            sort_order: Number(p.sort_order ?? 0),
-            case_study: normalizeCaseStudy(p.case_study, seedFallback?.case_study),
-          };
-        })
-      : seedProjects;
-
-    const organizations: Organization[] = (orgsRes.data && orgsRes.data.length > 0)
-      ? orgsRes.data.map((o: Record<string, unknown>) => {
-          const division = String(o.division || '');
-          const role = String(o.role);
-          return {
-            id: String(o.id),
-            organization: String(o.organization),
-            role,
-            division,
-            period: String(o.period || ''),
-            location: String(o.location || ''),
-            summary: String(o.summary || ''),
-            highlights: Array.isArray(o.highlights) ? (o.highlights as string[]) : [],
-            sort_order: Number(o.sort_order ?? 0),
-            entry_type: inferEntryType(o.entry_type, division, role),
-          };
-        })
-      : seedOrganizations;
-
-    const LEGACY_CODES = new Set(['SYS-01', 'UI-02', 'OPS-03', 'ML-04']);
-    const fetchedSkills: SkillItem[] = (skillsRes.data && skillsRes.data.length > 0)
-      ? skillsRes.data.map((s: Record<string, unknown>) => ({
-          id: String(s.id),
-          category: String(s.category),
-          category_code: String(s.category_code || 'LANG-01'),
-          subtitle: String(s.subtitle || ''),
-          name: String(s.name),
-          level: String(s.level || 'Production'),
-          sort_order: Number(s.sort_order ?? 0),
-        }))
-      : seedSkills;
-
-    const isUntouchedLegacyMatrix =
-      fetchedSkills.length > 0 &&
-      fetchedSkills.every((s) => LEGACY_CODES.has(s.category_code));
-
-    const skills: SkillItem[] = isUntouchedLegacyMatrix ? seedSkills : fetchedSkills;
-
-    return {
-      profile,
-      projects,
-      organizations,
-      skills,
-      source: 'supabase',
-    };
-  } catch (err) {
-    console.warn('[CMS] Unexpected error reading Supabase, using seed data:', err);
-    return {
-      profile: seedProfile,
-      projects: seedProjects,
-      organizations: seedOrganizations,
-      skills: seedSkills,
-      source: 'seed',
-    };
+    const { data, error } = await request;
+    if (!error) return data;
+  } catch {
+    // A network failure affects only this table.
   }
+  return null;
 }
 
-export async function getProjectBySlug(slug: string): Promise<{
-  project: Project | null;
-  prevProject: Project | null;
-  nextProject: Project | null;
-  profile: Profile;
-}> {
-  const data = await getPortfolioData();
-  const idx = data.projects.findIndex((p) => p.slug === slug);
-  if (idx === -1) {
-    return { project: null, prevProject: null, nextProject: null, profile: data.profile };
-  }
-  const prevProject = data.projects[(idx - 1 + data.projects.length) % data.projects.length] ?? null;
-  const nextProject = data.projects[(idx + 1) % data.projects.length] ?? null;
+export async function getPortfolioData(client = createPublicClient(), slug?: string): Promise<PortfolioData> {
+  if (!client) return { profile: seedProfile, projects: seedProjects, organizations: seedOrganizations, skills: seedSkills, source: 'seed' };
+  const [profileRow, projectRows, orgRows, skillRows] = await Promise.all([
+    readTable<Profile>(client.from('profile').select('*').eq('id', 1).maybeSingle()),
+    readTable(slug ? client.from('projects').select('*').eq('slug', slug)
+      : client.from('projects').select('*').order('sort_order').order('created_at', { ascending: false })),
+    slug ? [] : readTable(client.from('organizations').select('*').order('sort_order').order('created_at', { ascending: false })),
+    slug ? [] : readTable(client.from('skills').select('*').order('sort_order').order('created_at')),
+  ]);
+
+  const rawProfile = profileRow ? { ...seedProfile, ...profileRow } : seedProfile;
+  const profile: Profile = {
+    ...rawProfile,
+    github_url: safeUrl(rawProfile.github_url),
+    linkedin_url: safeUrl(rawProfile.linkedin_url),
+    cv_url: safeUrl(rawProfile.cv_url, true),
+    photo_url: safeUrl(rawProfile.photo_url, true),
+    education: normalizeEducation((profileRow as Record<string, unknown> | null)?.education),
+  };
+
+  const projects: Project[] = projectRows
+    ? projectRows.map((p: Record<string, unknown>) => {
+        const slug = String(p.slug);
+        return {
+          id: String(p.id),
+          slug,
+          title: String(p.title),
+          year: String(p.year || '2026'),
+          category: String(p.category || 'SOFTWARE'),
+          description: String(p.description || ''),
+          stack: Array.isArray(p.stack) ? (p.stack as string[]) : [],
+          demo_type: p.demo_type === 'live-embed' ? 'live-embed' : 'showcase-only',
+          demo_url: p.demo_url ? safeUrl(String(p.demo_url)) || null : null,
+          screenshots: Array.isArray(p.screenshots) ? p.screenshots.map((src: unknown) => safeUrl(String(src), true)).filter(Boolean) : [],
+          repo_url: safeUrl(String(p.repo_url || '')),
+          featured: Boolean(p.featured ?? true),
+          sort_order: Number(p.sort_order ?? 0),
+          case_study: normalizeCaseStudy(p.case_study),
+        };
+      })
+    : seedProjects;
+
+  const organizations: Organization[] = orgRows
+    ? orgRows.map((o: Record<string, unknown>) => {
+        const division = String(o.division || '');
+        const role = String(o.role);
+        return {
+          id: String(o.id),
+          organization: String(o.organization),
+          role,
+          division,
+          period: String(o.period || ''),
+          location: String(o.location || ''),
+          summary: String(o.summary || ''),
+          highlights: Array.isArray(o.highlights) ? (o.highlights as string[]) : [],
+          sort_order: Number(o.sort_order ?? 0),
+          entry_type: inferEntryType(o.entry_type, division, role),
+        };
+      })
+    : seedOrganizations;
+
+  const skills: SkillItem[] = skillRows
+    ? skillRows.map((s: Record<string, unknown>) => ({
+        id: String(s.id),
+        category: String(s.category),
+        category_code: String(s.category_code || 'LANG-01'),
+        subtitle: String(s.subtitle || ''),
+        name: String(s.name),
+        level: String(s.level || 'Production'),
+        sort_order: Number(s.sort_order ?? 0),
+      }))
+    : seedSkills;
+
+  const source = profileRow && projectRows && orgRows && skillRows ? 'supabase' : 'partial';
+  return { profile, projects, organizations, skills, source };
+}
+
+export async function getProjectLinks(client = createPublicClient()): Promise<Pick<Project, 'slug' | 'title'>[]> {
+  if (!client) return seedProjects;
+  return await readTable(client.from('projects').select('slug,title')
+    .order('sort_order').order('created_at', { ascending: false })) ?? seedProjects;
+}
+
+export async function getProjectBySlug(slug: string) {
+  const client = createPublicClient();
+  const [data, links] = await Promise.all([getPortfolioData(client, slug), getProjectLinks(client)]);
+  const idx = links.findIndex(p => p.slug === slug);
+  const hasNeighbors = idx >= 0 && links.length > 1;
   return {
-    project: data.projects[idx],
-    prevProject: data.projects.length > 1 ? prevProject : null,
-    nextProject: data.projects.length > 1 ? nextProject : null,
+    project: data.projects.find(p => p.slug === slug) ?? null,
+    prevProject: hasNeighbors ? links[(idx - 1 + links.length) % links.length] : null,
+    nextProject: hasNeighbors ? links[(idx + 1) % links.length] : null,
     profile: data.profile,
   };
 }

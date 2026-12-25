@@ -24,3 +24,10 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+.scratch/
+.pnpm-store/
+public/previews/
+*.db
+.env.*
+!.env.example

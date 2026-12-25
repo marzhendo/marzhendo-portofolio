@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { createPublicClient, setAuthCookies } from '../../../lib/supabase';
+import { createPublicClient, isOwner, setAuthCookies } from '../../../lib/supabase';
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   const client = createPublicClient();
@@ -20,8 +20,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     });
   }
 
-  const email = (body.email || '').trim();
-  const password = body.password || '';
+  const email = typeof body?.email === 'string' ? body.email.trim() : '';
+  const password = typeof body?.password === 'string' ? body.password : '';
 
   if (!email || !password) {
     return new Response(JSON.stringify({ error: 'Email and password are required.' }), {
@@ -32,8 +32,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
   const { data, error } = await client.auth.signInWithPassword({ email, password });
 
-  if (error || !data.session) {
-    return new Response(JSON.stringify({ error: error?.message || 'Invalid credentials.' }), {
+  if (error || !data.session || !await isOwner(data.session.access_token, data.user.id)) {
+    return new Response(JSON.stringify({ error: 'Invalid credentials or access denied.' }), {
       status: 401,
       headers: { 'Content-Type': 'application/json' },
     });

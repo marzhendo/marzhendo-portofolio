@@ -10,7 +10,10 @@ if (!session) {
 }
 
 const data = await getPortfolioData();
-const { profile, projects, organizations, skills, source } = data;
+if (data.source !== 'supabase') {
+  return new Response('CMS unavailable. Check database connectivity and profile initialization before editing.', { status: 503 });
+}
+const { profile, projects, organizations, skills } = data;
 ---
 
 <BaseLayout title="Admin CMS — MARZHENDO // 01" theme="admin">
@@ -31,14 +34,6 @@ const { profile, projects, organizations, skills, source } = data;
     </header>
 
     <main id="main-content" class="admin-main">
-      {source === 'seed' && (
-        <div class="admin-banner">
-          <span>
-            <strong>Notice:</strong> Connected to Auth, but database tables appear empty or not yet initialized. Run <code>supabase/schema.sql</code> in Supabase SQL Editor so changes persist.
-          </span>
-        </div>
-      )}
-
       <div class="admin-tabs" role="tablist" aria-label="CMS Sections">
         <button type="button" class="admin-tab is-active" data-tab="projects" role="tab" aria-selected="true">
           01 // PROJECTS ({projects.length})
@@ -518,7 +513,8 @@ const { profile, projects, organizations, skills, source } = data;
 
   // Logout
   document.getElementById('logout-btn')?.addEventListener('click', async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
+    const response = await fetch('/api/auth/logout', { method: 'POST' });
+    if (!response.ok) window.alert('Local cookies cleared. Remote logout could not be confirmed.');
     window.location.href = '/admin/login';
   });
 

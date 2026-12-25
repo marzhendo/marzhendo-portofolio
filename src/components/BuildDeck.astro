@@ -1,6 +1,6 @@
 ---
 import type { Project } from '../lib/types';
-import { assetUrl } from '../lib/cms';
+import { previewUrl } from '../lib/cms';
 
 interface Props {
   projects: Project[];
@@ -18,9 +18,9 @@ const categories = ['ALL', ...Array.from(new Set(projects.map((p) => p.category)
         <h2 class="sec-title">Systems built and shipped.</h2>
       </div>
 
-      <div class="deck-hud-controls">
+      <div class="deck-hud-controls" hidden={!projects.length}>
         <span class="deck-counter tabular" id="deck-counter" aria-live="polite">
-          01 / {String(projects.length).padStart(2, '0')}
+          {projects.length ? '01' : '00'} / {String(projects.length).padStart(2, '0')}
         </span>
         <div class="deck-nav-buttons">
           <button type="button" class="deck-arrow-btn" id="deck-prev" aria-label="Previous project">
@@ -33,6 +33,7 @@ const categories = ['ALL', ...Array.from(new Set(projects.map((p) => p.category)
       </div>
     </div>
 
+    {!projects.length && <p>No projects published yet.</p>}
     {categories.length > 2 && (
       <div class="t-tabs project-tabs" id="project-tabs" role="tablist" aria-label="Filter projects by category">
         <span class="t-tabs-pill" aria-hidden="true"></span>
@@ -56,7 +57,7 @@ const categories = ['ALL', ...Array.from(new Set(projects.map((p) => p.category)
     <div class="wrap deck-viewport">
       <div class="deck-track" id="deck-track">
         {projects.map((project, index) => {
-          const cover = project.screenshots && project.screenshots.length > 0 ? assetUrl(project.screenshots[0]) : null;
+          const cover = project.screenshots && project.screenshots.length > 0 ? previewUrl(project.screenshots[0], 'card') : null;
           const visibleStack = project.stack.slice(0, 5);
           const extraStack = project.stack.length - visibleStack.length;
           return (
@@ -76,7 +77,7 @@ const categories = ['ALL', ...Array.from(new Set(projects.map((p) => p.category)
                   <img
                     src={cover}
                     alt={`${project.title} interface preview`}
-                    loading={index < 2 ? 'eager' : 'lazy'}
+                    loading="lazy"
                     decoding="async"
                     draggable="false"
                     transition:name={`project-cover-${project.slug}`}

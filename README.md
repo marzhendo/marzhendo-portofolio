@@ -1,43 +1,45 @@
-# Astro Starter Kit: Minimal
+# Marzhendo Portfolio
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Portofolio Astro SSR di Cloudflare Workers. Supabase menyimpan profil, proyek, pengalaman, skill, dan media. Halaman publik tetap tersedia dengan data lokal saat Supabase belum dikonfigurasi.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Pengembangan lokal
 
-## 🚀 Project Structure
+Gunakan Node.js 24 dan pnpm 11.18.0. Jalankan perintah dari root proyek.
 
-Inside of your Astro project, you'll see the following folders and files:
+~~~sh
+pnpm install --frozen-lockfile
+pnpm exec astro dev --background
+pnpm exec astro dev status
+pnpm exec astro dev logs
+pnpm exec astro dev stop
+~~~
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+Untuk mengaktifkan CMS, salin .env.example ke .env jika file lokal belum ada. Isi PUBLIC_SUPABASE_URL dan PUBLIC_SUPABASE_ANON_KEY dengan URL proyek dan kunci publik. Jangan gunakan kunci service role. Mulai ulang Astro setelah mengubah konfigurasi.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Migrasi sebelum rilis
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+Untuk database lama, jalankan hanya supabase/upgrade_v5_owner.sql di Supabase SQL Editor. Migrasi ini mengganti kebijakan bawaan proyek, membatasi tipe dan ukuran upload, dan mempertahankan konten. Tinjau kebijakan tambahan yang dibuat manual karena kebijakan permisif lain dapat memberikan akses tambahan.
 
-Any static assets, like images, can be placed in the `public/` directory.
+Untuk database baru, jalankan supabase/schema.sql. Jika ingin memasukkan studi kasus dan profil contoh, jalankan supabase/upgrade_v4_dossier.sql pada instalasi baru sebelum mengedit data. Skrip v4 memperbarui konten yang sudah ada.
 
-## 🧞 Commands
+Buat atau pilih akun pemilik di Authentication → Users. Pastikan identitas akun benar dan salin UUID miliknya. Ganti placeholder di bawah dan jalankan melalui SQL Editor dengan hak pengelola database.
 
-All commands are run from the root of the project, from a terminal:
+~~~sql
+insert into public.portfolio_admins (user_id)
+values ('UUID-PEMILIK'::uuid)
+on conflict (user_id) do nothing;
+~~~
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Hanya akun yang terdaftar bisa membuka /admin dan menulis data. Jika tabel belum ada atau belum berisi UUID pemilik, aplikasi menolak login admin. Untuk mencabut akses, hapus baris keanggotaan yang sesuai. Nonaktifkan pendaftaran publik jika tidak dibutuhkan.
 
-## 👀 Want to learn more?
+## Verifikasi dan deployment
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+~~~sh
+pnpm verify
+~~~
+
+Perintah ini menjalankan tes dengan Supabase tiruan dan PostgreSQL sementara, pemeriksaan tipe Astro, lalu build Cloudflare. Tes tidak memakai kredensial produksi. Sharp membuat pratinjau WebP di public/previews saat konfigurasi Astro dimuat. Simpan gambar sumber di public/screenshots.
+
+Di Cloudflare, sediakan kedua variabel PUBLIC_SUPABASE pada tahap build. Jalankan pnpm build dan gunakan konfigurasi Worker hasil build di dist/server/wrangler.json. Pastikan domain di astro.config.mjs dan public/robots.txt sesuai deployment.
+
+Sebelum rilis, uji login pemilik di staging, pembuatan dan penghapusan entri percobaan, upload gambar, logout, dan penolakan akun biasa. Verifikasi halaman /, /projects/vaultkey, /sitemap.xml, /robots.txt dan respons 404 untuk slug yang tidak dikenal.

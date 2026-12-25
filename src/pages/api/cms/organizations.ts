@@ -16,7 +16,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   if (!client) return json({ error: 'Supabase unavailable' }, 503);
 
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'Invalid JSON body.' }, 400);
     const id = body.id ? String(body.id) : undefined;
     const organization = String(body.organization || '').trim();
     const role = String(body.role || '').trim();
@@ -43,16 +44,18 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       sort_order: Number(body.sort_order ?? 0),
     };
 
+    if (!Number.isSafeInteger(payload.sort_order)) return json({ error: 'Invalid sort order.' }, 400);
+
     const query = id
       ? client.from('organizations').update(payload).eq('id', id).select().single()
       : client.from('organizations').insert(payload).select().single();
 
     const { data, error } = await query;
-    if (error) return json({ error: error.message }, 400);
+    if (error) return json({ error: 'Database or storage request failed.' }, 400);
 
     return json({ ok: true, organization: data });
-  } catch (err) {
-    return json({ error: err instanceof Error ? err.message : 'Failed to save organization' }, 500);
+  } catch {
+    return json({ error: 'Failed to save organization' }, 500);
   }
 };
 
@@ -64,15 +67,16 @@ export const DELETE: APIRoute = async ({ request, cookies }) => {
   if (!client) return json({ error: 'Supabase unavailable' }, 503);
 
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'Invalid JSON body.' }, 400);
     const id = String(body.id || '').trim();
     if (!id) return json({ error: 'Organization id is required.' }, 400);
 
     const { error } = await client.from('organizations').delete().eq('id', id);
-    if (error) return json({ error: error.message }, 400);
+    if (error) return json({ error: 'Database or storage request failed.' }, 400);
 
     return json({ ok: true });
-  } catch (err) {
-    return json({ error: err instanceof Error ? err.message : 'Failed to delete organization' }, 500);
+  } catch {
+    return json({ error: 'Failed to delete organization' }, 500);
   }
 };

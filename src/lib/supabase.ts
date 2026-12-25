@@ -1,8 +1,8 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import type { AstroCookies } from 'astro';
 
-const SUPABASE_URL = import.meta.env.PUBLIC_SUPABASE_URL || '';
-const SUPABASE_ANON_KEY = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
+const SUPABASE_URL = import.meta.env?.PUBLIC_SUPABASE_URL || '';
+const SUPABASE_ANON_KEY = import.meta.env?.PUBLIC_SUPABASE_ANON_KEY || '';
 
 export const ACCESS_TOKEN_COOKIE = 'sb-access-token';
 export const REFRESH_TOKEN_COOKIE = 'sb-refresh-token';
@@ -68,40 +68,33 @@ export function clearAuthCookies(cookies: AstroCookies) {
   cookies.delete(REFRESH_TOKEN_COOKIE, { path: '/' });
 }
 
+export async function isOwner(accessToken: string, userId: string, db = createAuthedClient(accessToken)): Promise<boolean> {
+  if (!db) return false;
+  const { data, error } = await db.from('portfolio_admins')
+    .select('user_id').eq('user_id', userId).maybeSingle();
+  return !error && data?.user_id === userId;
+}
+
 export async function getAdminSession(
   cookies: AstroCookies
 ): Promise<{ user: User; accessToken: string } | null> {
   const client = createPublicClient();
   if (!client) return null;
-
-  const accessToken = cookies.get(ACCESS_TOKEN_COOKIE)?.value;
-  const refreshToken = cookies.get(REFRESH_TOKEN_COOKIE)?.value;
-
-  if (!accessToken) return null;
-
-  const { data, error } = await client.auth.getUser(accessToken);
-  if (!error && data.user) {
-    return { user: data.user, accessToken };
-  }
-
-  // Attempt token refresh if access token expired
-  if (refreshToken) {
-    const { data: refreshed, error: refreshError } = await client.auth.refreshSession({
-      refresh_token: refreshToken,
-    });
-    if (!refreshError && refreshed.session && refreshed.user) {
-      setAuthCookies(
-        cookies,
-        refreshed.session.access_token,
-        refreshed.session.refresh_token
-      );
-      return {
-        user: refreshed.user,
-        accessToken: refreshed.session.access_token,
-      };
+  const token = cookies.get(ACCESS_TOKEN_COOKIE)?.value;
+  const refresh = cookies.get(REFRESH_TOKEN_COOKIE)?.value;
+  if (token) {
+    const { data } = await client.auth.getUser(token);
+    if (data.user) {
+      return await isOwner(token, data.user.id) ? { user: data.user, accessToken: token } : null;
     }
   }
-
-  clearAuthCookies(cookies);
+  if (refresh) {
+    const { data } = await client.auth.refreshSession({ refresh_token: refresh });
+    if (data.session && data.user && await isOwner(data.session.access_token, data.user.id)) {
+      setAuthCookies(cookies, data.session.access_token, data.session.refresh_token);
+      return { user: data.user, accessToken: data.session.access_token };
+    }
+  }
+  if (token || refresh) clearAuthCookies(cookies);
   return null;
 }

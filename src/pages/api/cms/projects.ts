@@ -1,3 +1,4 @@
+import { safeUrl } from '../../../lib/validation';
 import type { APIRoute } from 'astro';
 import { createAuthedClient, getAdminSession } from '../../../lib/supabase';
 import type { CaseStudy } from '../../../lib/types';
@@ -102,7 +103,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     const case_study = buildCaseStudy(body);
 
-    const payload: Record<string, unknown> = {
+    const payload = {
+      ...((case_study !== null || "cs_situation" in body || "case_study" in body) ? { case_study } : {}),
       slug: rawSlug,
       title,
       year: String(body.year || new Date().getFullYear()).trim(),
@@ -122,20 +124,27 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       updated_at: new Date().toISOString(),
     };
 
-    if (case_study !== null || 'cs_situation' in body || 'case_study' in body) {
-      payload.case_study = case_study;
+    if ((payload.demo_url && !safeUrl(payload.demo_url)) ||
+        (payload.repo_url && !safeUrl(payload.repo_url)) ||
+        payload.screenshots.some((src: string) => !safeUrl(src, true))) {
+      return json({ error: 'Use HTTPS URLs or local screenshot paths.' }, 400);
     }
+    if (case_study && (typeof case_study.star?.situation !== 'string' || !case_study.star.situation.trim())) {
+      return json({ error: 'Provide a situation for the case study.' }, 400);
+    }
+
+    if (!Number.isSafeInteger(payload.sort_order)) return json({ error: 'Invalid sort order.' }, 400);
 
     const query = id
       ? client.from('projects').update(payload).eq('id', id).select().single()
       : client.from('projects').insert(payload).select().single();
 
     const { data, error } = await query;
-    if (error) return json({ error: error.message }, 400);
+    if (error) return json({ error: 'Database or storage request failed.' }, 400);
 
     return json({ ok: true, project: data });
-  } catch (err) {
-    return json({ error: err instanceof Error ? err.message : 'Failed to save project' }, 500);
+  } catch {
+    return json({ error: 'Failed to save project' }, 500);
   }
 };
 
@@ -147,15 +156,16 @@ export const DELETE: APIRoute = async ({ request, cookies }) => {
   if (!client) return json({ error: 'Supabase unavailable' }, 503);
 
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'Invalid JSON body.' }, 400);
     const id = String(body.id || '').trim();
     if (!id) return json({ error: 'Project id is required.' }, 400);
 
     const { error } = await client.from('projects').delete().eq('id', id);
-    if (error) return json({ error: error.message }, 400);
+    if (error) return json({ error: 'Database or storage request failed.' }, 400);
 
     return json({ ok: true });
-  } catch (err) {
-    return json({ error: err instanceof Error ? err.message : 'Failed to delete project' }, 500);
+  } catch {
+    return json({ error: 'Failed to delete project' }, 500);
   }
 };

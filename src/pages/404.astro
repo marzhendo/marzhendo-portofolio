@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+Astro.response.status = 404;
+---
+<BaseLayout title="Page not found | Marzhendo">
+  <main class="wrap section-band" id="main-content">
+    <p class="sec-kicker">404</p>
+    <h1 class="sec-title">Page not found.</h1>
+    <a class="btn-signal" href="/#projects">Back to selected works</a>
+  </main>
+</BaseLayout>

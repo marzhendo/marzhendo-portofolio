@@ -120,5 +120,5 @@ export interface PortfolioData {
   projects: Project[];
   organizations: Organization[];
   skills: SkillItem[];
-  source: 'supabase' | 'seed';
+  source: 'supabase' | 'partial' | 'seed';
 }

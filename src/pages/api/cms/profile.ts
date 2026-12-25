@@ -1,3 +1,4 @@
+import { safeUrl } from '../../../lib/validation';
 import type { APIRoute } from 'astro';
 import { createAuthedClient, getAdminSession } from '../../../lib/supabase';
 
@@ -16,7 +17,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   if (!client) return json({ error: 'Supabase unavailable' }, 503);
 
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'Invalid JSON body.' }, 400);
     const focusRaw = body.edu_focus_areas ?? body.education?.focus_areas;
     const focus_areas = Array.isArray(focusRaw)
       ? focusRaw.map((f: unknown) => String(f).trim()).filter(Boolean)
@@ -57,6 +59,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       updated_at: new Date().toISOString(),
     };
 
+    if (![payload.photo_url, payload.cv_url].every(url => safeUrl(url, true)) ||
+        [payload.linkedin_url, payload.github_url].some(url => url && !safeUrl(url)) ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email) ||
+        !/^\d{7,15}$/.test(payload.whatsapp_number)) {
+      return json({ error: 'Check the HTTPS links, local media paths, email and WhatsApp digits.' }, 400);
+    }
     if (!payload.full_name) {
       return json({ error: 'Full name is required.' }, 400);
     }
@@ -67,9 +75,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       .select()
       .single();
 
-    if (error) return json({ error: error.message }, 400);
+    if (error) return json({ error: 'Database or storage request failed.' }, 400);
     return json({ ok: true, profile: data });
-  } catch (err) {
-    return json({ error: err instanceof Error ? err.message : 'Failed to update profile' }, 500);
+  } catch {
+    return json({ error: 'Failed to update profile' }, 500);
   }
 };

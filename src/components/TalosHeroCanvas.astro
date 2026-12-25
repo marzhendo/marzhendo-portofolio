@@ -8,11 +8,11 @@
 </div>
 
 <script>
-  import * as THREE from 'three';
+  import type * as Three from 'three';
 
   let talosCleanup: (() => void) | null = null;
 
-  function initTalosCanvas() {
+  async function initTalosCanvas() {
     talosCleanup?.();
     talosCleanup = null;
 
@@ -23,7 +23,10 @@
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    let renderer: THREE.WebGLRenderer | null = null;
+    if (prefersReducedMotion || !window.WebGL2RenderingContext) return;
+    const THREE = await import('../lib/hero-three').catch(() => null);
+    if (!THREE || !canvas.isConnected) return;
+    let renderer: Three.WebGLRenderer | null = null;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
@@ -96,11 +99,11 @@
     ringGroup.rotation.y = -0.28;
     scene.add(ringGroup);
 
-    const geometries: THREE.BufferGeometry[] = [planeGeo];
-    const materials: THREE.Material[] = [pointsMat, wireMat];
+    const geometries: Three.BufferGeometry[] = [planeGeo];
+    const materials: Three.Material[] = [pointsMat, wireMat];
 
     const buildRing = (radius: number, segments: number, color: number, opacity: number, arc = Math.PI * 2) => {
-      const pts: THREE.Vector3[] = [];
+      const pts: Three.Vector3[] = [];
       for (let i = 0; i <= segments; i++) {
         const a = (i / segments) * arc;
         pts.push(new THREE.Vector3(Math.cos(a) * radius, Math.sin(a) * radius, 0));
@@ -117,7 +120,7 @@
     const signalArc = buildRing(2.6, 48, 0xd4be00, 0.85, Math.PI * 0.55);
     const innerArc = buildRing(1.65, 36, 0x0e1014, 0.28, Math.PI * 0.8);
 
-    const tickPts: THREE.Vector3[] = [];
+    const tickPts: Three.Vector3[] = [];
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
       const r1 = i % 4 === 0 ? 2.75 : 2.86;
@@ -154,7 +157,7 @@
     let curX = 0;
     let curY = 0;
 
-    if (finePointer && !prefersReducedMotion) {
+    if (finePointer) {
       window.addEventListener(
         'pointermove',
         (e) => {
@@ -167,12 +170,12 @@
 
     let isVisible = true;
     let rafId = 0;
-    const clock = new THREE.Clock();
+    let started = performance.now();
     let io: IntersectionObserver | null = null;
 
     const renderFrame = () => {
       if (!renderer) return;
-      const t = clock.getElapsedTime();
+      const t = (performance.now() - started) / 1000;
       updateTerrain(t);
 
       curX += (targetX - curX) * 0.05;
@@ -191,25 +194,21 @@
       }
     };
 
-    if (prefersReducedMotion) {
-      renderer.render(scene, camera);
-    } else {
-      io = new IntersectionObserver(
-        (entries) => {
-          isVisible = entries[0]?.isIntersecting ?? false;
-          if (isVisible) {
-            clock.start();
-            cancelAnimationFrame(rafId);
-            rafId = requestAnimationFrame(renderFrame);
-          } else {
-            cancelAnimationFrame(rafId);
-          }
-        },
-        { threshold: 0.01 }
-      );
-      io.observe(host);
-      rafId = requestAnimationFrame(renderFrame);
-    }
+    io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? false;
+        if (isVisible) {
+          started = performance.now();
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(renderFrame);
+        } else {
+          cancelAnimationFrame(rafId);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(host);
+    rafId = requestAnimationFrame(renderFrame);
 
     talosCleanup = () => {
       cancelAnimationFrame(rafId);

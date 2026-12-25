@@ -6,15 +6,26 @@ import '../styles/transitions.css';
 interface Props {
   title?: string;
   description?: string;
+  schemaType?: 'Person' | 'SoftwareApplication';
+  entityName?: string;
+  image?: string;
   theme?: 'light' | 'admin';
 }
 
 const {
   title = 'Marzhendo Galang Saputra — Software Engineer',
   description = 'Portfolio of Marzhendo Galang Saputra — Informatics Engineering student building backend APIs in Go & Python, offline desktop software in Rust & Wails, and applied AI systems.',
+  schemaType, entityName, image,
   theme = 'light',
 } = Astro.props;
 
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL(image || '/src/marzhendo-cutout.png', Astro.site);
+const metadata = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': schemaType,
+  name: entityName, description, url: canonical.href, image: socialImage.href,
+}).replaceAll('<', '\\u003c');
 const themeColor = theme === 'admin' ? '#0B0D10' : '#F5F6F7';
 ---
 <!DOCTYPE html>
@@ -28,8 +39,14 @@ const themeColor = theme === 'admin' ? '#0B0D10' : '#F5F6F7';
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://marzhendo.my.id" />
-  <link rel="canonical" href="https://marzhendo.my.id" />
+  {schemaType ? (
+    <>
+      <meta property="og:url" content={canonical.href} />
+      <meta property="og:image" content={socialImage.href} />
+      <link rel="canonical" href={canonical.href} />
+      <script type="application/ld+json" is:inline set:html={metadata} />
+    </>
+  ) : <meta name="robots" content="noindex,nofollow" />}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link

@@ -2,20 +2,20 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
-import { assetUrl, getProjectBySlug } from '../../lib/cms';
+import { previewUrl, assetUrl, getProjectBySlug } from '../../lib/cms';
 
 const { slug } = Astro.params;
 const { project, prevProject, nextProject, profile } = await getProjectBySlug(slug || '');
 
 if (!project) {
-  return Astro.redirect('/#projects');
+  return Astro.rewrite('/404');
 }
 
 const cs = project.case_study;
 const hasLiveDemo = Boolean(project.demo_url);
 ---
 
-<BaseLayout title={`${project.title} — Case Dossier · ${profile.full_name}`} description={project.description}>
+<BaseLayout title={`${project.title} — Case Dossier · ${profile.full_name}`} description={project.description} image={project.screenshots[0]} schemaType="SoftwareApplication" entityName={project.title}>
   <SiteNav codename={profile.codename} statusBadge={profile.status_badge} isSubpage={true} />
 
   <main id="main-content">
@@ -141,7 +141,7 @@ const hasLiveDemo = Boolean(project.demo_url);
                     data-src={versioned}
                     aria-label={`View screenshot ${idx + 1}`}
                   >
-                    <img src={versioned} alt={`${project.title} thumbnail ${idx + 1}`} loading="lazy" />
+                    <img src={previewUrl(src, 'thumb')} alt={`${project.title} thumbnail ${idx + 1}`} loading="lazy" />
                   </button>
                 );
               })}

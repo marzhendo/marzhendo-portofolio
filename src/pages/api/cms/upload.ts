@@ -1,3 +1,4 @@
+import { extensionFor } from '../../../lib/validation';
 import type { APIRoute } from 'astro';
 import { createAuthedClient, getAdminSession } from '../../../lib/supabase';
 
@@ -39,9 +40,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       return json({ error: 'File exceeds 5 MB limit.' }, 400);
     }
 
-    const ext = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
-    const filePath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const arrayBuffer = await file.arrayBuffer();
+    const ext = extensionFor(new Uint8Array(arrayBuffer), file.type);
+    if (!ext) return json({ error: 'File signature does not match its type.' }, 400);
+    const filePath = `${folder}/${crypto.randomUUID()}.${ext}`;
 
     const { error: uploadError } = await client.storage
       .from('portfolio-media')
@@ -51,12 +53,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       });
 
     if (uploadError) {
-      return json({ error: uploadError.message }, 400);
+      return json({ error: 'Database or storage request failed.' }, 400);
     }
 
     const { data: publicUrlData } = client.storage.from('portfolio-media').getPublicUrl(filePath);
     return json({ ok: true, url: publicUrlData.publicUrl });
-  } catch (err) {
-    return json({ error: err instanceof Error ? err.message : 'Upload failed' }, 500);
+  } catch {
+    return json({ error: 'Upload failed' }, 500);
   }
 };

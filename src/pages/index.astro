@@ -17,7 +17,7 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
   : profile.whatsapp_number;
 ---
 
-<BaseLayout title={`${profile.full_name} — Software Engineer`} description={profile.bio}>
+<BaseLayout title={`${profile.full_name} — Software Engineer`} description={profile.bio} schemaType="Person" entityName={profile.full_name} image={profile.photo_url}>
   <SiteNav codename={profile.codename} statusBadge={profile.status_badge} />
 
   <main id="main-content">
