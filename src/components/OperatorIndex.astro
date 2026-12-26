@@ -1,0 +1,83 @@
+---
+import type { PortfolioData } from '../lib/types';
+import { previewUrl } from '../lib/cms';
+interface Props { data: PortfolioData }
+const { organizations, projects, skills, profile } = Astro.props.data;
+const cover = projects.find(p => p.screenshots.length)?.screenshots[0];
+const entries = [
+  { id: 'service-record', title: 'Service record', summary: organizations.length + ' entries', detail: profile.education.university },
+  { id: 'projects', title: 'Selected works', summary: projects.length + ' projects', detail: projects[0]?.title },
+  { id: 'stack', title: 'Technical matrix', summary: skills.length + ' skills', detail: 'Tools & technologies' },
+  { id: 'contact', title: 'Contact', summary: 'Get in touch', detail: profile.email },
+];
+---
+<nav class="operator-index" aria-labelledby="index-title">
+  <div class="wrap index-layout">
+    <div class="legend">
+      <h2 id="index-title">Operator index<span>.</span></h2>
+      <div class="preview" aria-hidden="true">
+        {entries.map((entry, i) => (
+          <div class="sheet">
+            {i === 0 && <img class="portrait" src="/src/marzhendo-field.png" loading="lazy" alt="" />}
+            {i === 1 && cover && <img class="screen" src={previewUrl(cover, 'card')} loading="lazy" alt="" />}
+            {i === 2 && <div class="tools">{skills.slice(0,8).map(s => <span>{s.name}</span>)}</div>}
+            {i === 3 && <svg width="108" height="80" viewBox="0 0 108 80" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h102v66H3z M3 7l51 38 51-38M3 73l37-38M105 73L68 35"/></svg>}
+            <span class="serial">0{i+2}</span>
+            <p>{entry.detail}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="directory">
+      {entries.map((entry,i) => (
+        <a href={'#' + entry.id}>
+          <span>0{i+2}</span>
+          <strong>{entry.title}</strong>
+          <small>{entry.summary}</small>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l16 16M5 20h15V5"/></svg>
+        </a>
+      ))}
+    </div>
+  </div>
+</nav>
+<style>
+  .operator-index { background:var(--dark-bg); color:var(--dark-ink); }
+  .index-layout { display:grid; grid-template-columns: 1fr 1.85fr; gap:7%; padding-block:clamp(44px,6vw,86px); }
+  .legend { display:flex; flex-direction:column; gap:22px; min-width:0; }
+  h2 { font:700 clamp(32px,3.5vw,48px)/1 var(--display); letter-spacing:-.04em; }
+  h2 span,.directory a>span { color:var(--signal); }
+  .preview { position:relative; overflow:hidden; flex:1; background:radial-gradient(#ffffff22 1px,transparent 1px) 0 0/16px 16px,var(--dark-surface); border:1px solid var(--dark-line-strong); }
+  .sheet { position:absolute; inset:0; isolation:isolate; display:grid; place-items:center; padding-bottom:32px; opacity:0; transform:translateY(8px); transition:opacity .2s,transform .32s var(--ease-out); }
+  .serial { position:absolute; top:6px; left:12px; font:700 86px/1 var(--condensed); color:#ffffff30; z-index:-1; }
+  .sheet img { position:absolute; object-fit:contain; width:100%; height:calc(100% - 32px); top:0; }
+  .sheet .screen { padding:12px; }
+  .sheet .portrait { object-position:bottom; }
+  .sheet svg { color:var(--signal); }
+  .sheet p { position:absolute; inset:auto 0 0; padding:9px 10px; color:var(--dark-ink); background:var(--dark-surface-2); font:500 11px/1.3 var(--mono); text-overflow:ellipsis; white-space:nowrap; overflow:hidden; }
+  .tools { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:20px; }
+  .tools span { padding:4px 8px; background:var(--dark-bg); border:1px solid var(--dark-line-strong); font:500 12px var(--mono); }
+  .index-layout:not(:has(a:is(:hover,:focus-visible))) .sheet:first-child,
+  .index-layout:has(a:nth-child(1):is(:hover,:focus-visible)) .sheet:nth-child(1),
+  .index-layout:has(a:nth-child(2):is(:hover,:focus-visible)) .sheet:nth-child(2),
+  .index-layout:has(a:nth-child(3):is(:hover,:focus-visible)) .sheet:nth-child(3),
+  .index-layout:has(a:nth-child(4):is(:hover,:focus-visible)) .sheet:nth-child(4) { opacity:1; transform:none; }
+  .directory { border-top:1px solid var(--dark-line-strong); }
+  .directory a { display:grid; grid-template-columns:auto 1fr auto auto; align-items:center; gap:clamp(12px,2vw,28px); padding:20px 12px; border-bottom:1px solid var(--dark-line-strong); color:inherit; text-decoration:none; font:500 13px var(--mono); transition:color .16s,background-color .16s; }
+  strong { font:600 clamp(24px,3vw,40px)/1.15 var(--condensed); text-transform:uppercase; }
+  small { text-transform:uppercase; color:var(--dark-ink-2); font-size:11px; }
+  a svg { transition:transform .22s var(--ease-out); }
+  .directory a:is(:hover,:focus-visible) { color:var(--ink); background:var(--signal); }
+  .directory a:is(:hover,:focus-visible) :is(span,small) { color:inherit; }
+  a:is(:hover,:focus-visible) svg { transform:translate(2px,2px); }
+  @media(max-width:800px) {
+    .index-layout { grid-template-columns:1fr; gap:24px; }
+    .preview { display:none; }
+    .directory a { padding:16px 4px; }
+  }
+  @media(max-width:480px) {
+    .directory a { grid-template-columns:auto 1fr auto; row-gap:5px; }
+    small { grid-area:2/2; }
+    a svg { grid-area:1/3/3/4; }
+  }
+  @media(prefers-reduced-motion:reduce) { .directory a,.sheet,a svg { transition:none; } }
+</style>

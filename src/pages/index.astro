@@ -4,7 +4,11 @@ import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TalosHeroCanvas from '../components/TalosHeroCanvas.astro';
 import OperatorDossier from '../components/OperatorDossier.astro';
+import SystemIntro from '../components/SystemIntro.astro';
+import OperatorIndex from '../components/OperatorIndex.astro';
 import ServiceRecord from '../components/ServiceRecord.astro';
+import FeaturedWorks from '../components/FeaturedWorks.astro';
+import '../styles/portfolio.css';
 import BuildDeck from '../components/BuildDeck.astro';
 import { getPortfolioData, partitionSkillGroups } from '../lib/cms';
 
@@ -12,70 +16,58 @@ const data = await getPortfolioData();
 const { profile, projects, organizations, skills } = data;
 const { envGroups, specGroups } = partitionSkillGroups(skills);
 
+const featured = ['e-voting-pemira', 'hmif-erp', 'vaultkey']
+  .flatMap(slug => projects.filter(p => p.slug === slug));
+const archive = projects.filter(project => !featured.includes(project));
+
 const whatsappDisplay = profile.whatsapp_number.startsWith('62')
   ? `+62 ${profile.whatsapp_number.slice(2, 5)}-${profile.whatsapp_number.slice(5, 9)}-${profile.whatsapp_number.slice(9)}`
   : profile.whatsapp_number;
 ---
 
 <BaseLayout title={`${profile.full_name} — Software Engineer`} description={profile.bio} schemaType="Person" entityName={profile.full_name} image={profile.photo_url}>
-  <SiteNav codename={profile.codename} statusBadge={profile.status_badge} />
+  <SystemIntro data={data} />
+  <SiteNav codename={profile.codename} />
 
   <main id="main-content">
-    <!-- 01 // OPERATOR DOSSIER (HERO + ABOUT + PHOTO + TALOS-II 3D) -->
-    <section id="about" class="hero-section dot-grid">
+    <section id="about" class="operator-hero dot-grid" aria-labelledby="operator-name">
       <TalosHeroCanvas />
-      <div class="wrap hero-grid">
-        <div class="t-stagger is-shown" id="hero-stagger">
-          <div class="hero-eyebrow-row t-stagger-line t-stagger-line--1">
-            <span class="eyebrow-tag">{profile.eyebrow}</span>
+      <div class="wrap">
+        <div class="cover">
+          <div class="cover-line">
+            <span>01 // OPERATOR PROFILE</span>
+            <span>SOFTWARE ENGINEER</span>
           </div>
-
-          <h1 class="hero-title t-stagger-line t-stagger-line--2">
-            {profile.full_name.split(' ').slice(0, 2).join(' ')}<br />
-            <span class="accent-underline">{profile.full_name.split(' ').slice(2).join(' ') || 'Engineer.'}</span>
-          </h1>
-
-          <p class="hero-lead t-stagger-line t-stagger-line--3">{profile.headline}</p>
-          <p class="hero-bio t-stagger-line t-stagger-line--4">{profile.bio}</p>
-
-          <div class="hero-actions">
-            <a href="#projects" class="btn-signal t-learn">
-              Inspect Projects
-              <span class="t-learn-chevron" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
-                  <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
-                  <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
-                </svg>
-              </span>
-            </a>
-            <a href={profile.cv_url} class="btn-outline" target="_blank" rel="noopener">Download CV (PDF)</a>
+          <svg class="cover-type" aria-hidden="true" viewBox="0 0 1100 224">
+            <text x="0" y="202" textLength="1100" lengthAdjust="spacingAndGlyphs">{profile.full_name.split(' ')[0].toUpperCase()}</text>
+          </svg>
+          <OperatorDossier profile={profile} />
+          <div class="cover-intro">
+            <h1 id="operator-name">{profile.full_name}</h1>
+            <p>{profile.headline}</p>
           </div>
-
-          <div class="hero-telemetry">
-            <div class="telemetry-cell">
-              <span class="telemetry-label">BASE // LOCATION</span>
-              <span class="telemetry-value">{profile.location}</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label">ACADEMIC // STANDING</span>
-              <span class="telemetry-value tabular">{profile.education.semester}</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="telemetry-label">SHIPPED BUILDS</span>
-              <span class="telemetry-value tabular">{String(projects.length).padStart(2, '0')} PROJECTS</span>
-            </div>
+          <div class="cover-actions">
+            <a href="#projects" class="btn-signal">Inspect projects <span aria-hidden="true">&#8600;</span></a>
+            <a href={profile.cv_url} class="btn-outline" target="_blank" rel="noopener">Download CV <span aria-hidden="true">&#8599;</span></a>
           </div>
         </div>
-
-        <OperatorDossier profile={profile} />
+        <div class="operator-notes">
+          <p><strong>{profile.eyebrow}</strong>{profile.bio}</p>
+          <div><span>{profile.location}</span><span>{profile.education.semester} / {projects.length} projects</span></div>
+        </div>
       </div>
     </section>
+
+    <OperatorIndex data={data} />
 
     <!-- 02 // SERVICE RECORD (ACADEMIC HEADER + CHRONOLOGY RAIL) -->
     <ServiceRecord education={profile.education} organizations={organizations} />
 
     <!-- 03 // SELECTED WORKS (INTERACTIVE BUILD DECK) -->
-    <BuildDeck projects={projects} />
+    <div id="projects">
+      {featured.length > 0 && <FeaturedWorks projects={featured} />}
+      {(archive.length > 0 || !featured.length) && <BuildDeck projects={archive} />}
+    </div>
 
     <!-- 04 // TECHNICAL MATRIX -->
     <section id="stack" class="section-band dot-grid">
@@ -177,11 +169,14 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
             <button type="button" class="t-tab dispatch-tab" role="tab" aria-selected="true" data-intent="internship">
               01 INTERNSHIP
             </button>
+            <button type="button" class="t-tab dispatch-tab" role="tab" aria-selected="false" data-intent="offer">
+              02 JOB OFFER
+            </button>
             <button type="button" class="t-tab dispatch-tab" role="tab" aria-selected="false" data-intent="project">
-              02 PROJECT
+              03 PROJECT
             </button>
             <button type="button" class="t-tab dispatch-tab" role="tab" aria-selected="false" data-intent="collab">
-              03 COLLAB
+              04 COLLAB
             </button>
           </div>
 
@@ -260,14 +255,6 @@ We reviewed your portfolio and would like to discuss a Backend / Fullstack Softw
     homeAbort = new AbortController();
     const { signal } = homeAbort;
 
-    // 18-texts-reveal: 1x staggered Hero entrance
-    const heroStagger = document.getElementById('hero-stagger');
-    if (heroStagger && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      heroStagger.classList.remove('is-shown');
-      void heroStagger.offsetHeight;
-      requestAnimationFrame(() => heroStagger.classList.add('is-shown'));
-    }
-
     // Contact Dispatch Template Composer (05 // DIRECT CONTACT)
     const dispatchBox = document.querySelector<HTMLElement>('.dispatch-box');
     const intentBar = document.getElementById('contact-intent-tabs');
@@ -287,6 +274,11 @@ We reviewed your portfolio and would like to discuss a Backend / Fullstack Softw
         subject: '[Internship Inquiry] Software Engineering Role',
         body:
           'Hi Marzhendo,\n\nWe reviewed your portfolio and would like to discuss a Backend / Fullstack Software Engineering internship opportunity with our team. Let us know your availability for an introductory call.',
+      },
+      offer: {
+        subject: '[Job Offer] Software Engineer',
+        body:
+          'Hi Marzhendo,\n\nWe would like to offer you a Software Engineer position on our team. Could we schedule a call to discuss the responsibilities, compensation, and start date? Please let us know when you are available.',
       },
       project: {
         subject: '[Project Brief] Web / Desktop Software Build',
@@ -335,7 +327,16 @@ We reviewed your portfolio and would like to discuss a Backend / Fullstack Softw
       }
     }
 
-    intentTabs.forEach((tab) => {
+    intentTabs.forEach((tab, index) => {
+      tab.addEventListener('keydown', (event) => {
+        const step = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1
+          : ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        const next = intentTabs[(index + step + intentTabs.length) % intentTabs.length];
+        next.focus();
+        next.click();
+      }, { signal });
       tab.addEventListener(
         'click',
         () => {

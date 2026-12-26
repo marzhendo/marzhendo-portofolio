@@ -1,11 +1,10 @@
 ---
 interface Props {
   codename: string;
-  statusBadge: string;
   isSubpage?: boolean;
 }
 
-const { codename, statusBadge, isSubpage = false } = Astro.props;
+const { codename, isSubpage = false } = Astro.props;
 const prefix = isSubpage ? '/' : '';
 ---
 <header class="site-header">
@@ -32,26 +31,20 @@ const prefix = isSubpage ? '/' : '';
       </ul>
     </nav>
 
-    <div class="nav-right">
-      <span class="status-pill">
-        <span class="status-dot" aria-hidden="true"></span>
-        {statusBadge}
-      </span>
-      <button
-        type="button"
-        class="nav-menu-btn"
-        id="open-mobile-menu"
-        aria-label="Open navigation menu"
-        aria-expanded="false"
-        aria-controls="mobile-drawer"
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <line x1="3" y1="7" x2="21" y2="7"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="17" x2="21" y2="17"></line>
-        </svg>
-      </button>
-    </div>
+    <button
+      type="button"
+      class="nav-menu-btn"
+      id="open-mobile-menu"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+      aria-controls="mobile-drawer"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <line x1="3" y1="7" x2="21" y2="7"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="17" x2="21" y2="17"></line>
+      </svg>
+    </button>
   </div>
 </header>
 
@@ -73,10 +66,6 @@ const prefix = isSubpage ? '/' : '';
     <li><a href={`${prefix}#stack`} data-drawer-link>Tech Stack <span class="tabular">04</span></a></li>
     <li><a href={`${prefix}#contact`} data-drawer-link>Contact <span class="tabular">05</span></a></li>
   </ul>
-
-  <div style="display: flex; justify-content: flex-start; align-items: center; gap: 12px;">
-    <span class="status-pill">{statusBadge}</span>
-  </div>
 </div>
 
 <script>

@@ -1,0 +1,65 @@
+---
+import type { PortfolioData } from '../lib/types';
+interface Props { data: PortfolioData }
+const { profile, projects, skills } = Astro.props.data;
+---
+<div id="system-intro" aria-hidden="true" hidden>
+  <div class="terminal">
+    <div class="intro-line"><b>M<span>//</span>01</b> SYSTEM INITIALIZATION</div>
+    <h2>{profile.full_name.split(' ')[0]}<span>.</span></h2>
+    <div class="meter"></div>
+    <div class="log">
+      <span>Operator profile loaded</span>
+      <span>{projects.length} project dossiers indexed</span>
+      <span>{skills.length} technical modules ready</span>
+    </div>
+  </div>
+</div>
+<script is:inline>
+  (() => {
+    const intro = document.getElementById('system-intro');
+    if (!intro || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      if (sessionStorage.getItem('mgs.intro')) return;
+      sessionStorage.setItem('mgs.intro', '1');
+    } catch { return; }
+    const controller = new AbortController();
+    const signal = controller.signal;
+    const finish = () => {
+      intro.hidden = true;
+      controller.abort();
+    };
+    for (const event of ['keydown', 'pointerdown', 'wheel', 'pagehide']) {
+      window.addEventListener(event, finish, { signal, passive: true });
+    }
+    document.addEventListener('astro:before-swap', finish, { signal });
+    intro.addEventListener('animationend', event => {
+      if (event.target === intro) finish();
+    }, { signal });
+    intro.hidden = false;
+    setTimeout(finish, 1550);
+  })();
+</script>
+<style>
+  #system-intro:not([hidden]) {
+    position:fixed; inset:0; z-index:9999; display:grid; place-items:center;
+    color:var(--dark-ink); background:var(--dark-bg); pointer-events:none;
+    animation:lift 1.32s var(--ease-out) forwards;
+  }
+  .terminal { width:min(82vw,540px); font:500 12px/1.7 var(--mono); }
+  .intro-line { display:flex; align-items:center; justify-content:space-between; letter-spacing:.08em; }
+  b { font-size:18px; }
+  h2 { font:700 clamp(36px,15vw,100px)/1 var(--condensed); text-transform:uppercase; margin:20px 0; }
+  b span,h2 span,.log span::before { color:var(--signal); }
+  .meter { height:5px; background:var(--dark-surface-2); }
+  .meter::after { content:''; display:block; height:100%; background:var(--signal); transform-origin:left; animation:fill .93s cubic-bezier(.24,.55,.22,1) both; }
+  .log { display:grid; margin-top:22px; color:#c1c5cc; }
+  .log span { animation:line .24s var(--ease-out) both; }
+  .log span:nth-child(2) { animation-delay:.23s; }
+  .log span:nth-child(3) { animation-delay:.47s; }
+  .log span::before { content:'[+] '; }
+  @keyframes line { from { opacity:0; transform:translateY(6px); } }
+  @keyframes fill { from { transform:scaleX(0); } }
+  @keyframes lift { 0%,74% { transform:translateY(0); } 100% { transform:translateY(-101%); } }
+  @media(prefers-reduced-motion: reduce) { #system-intro:not([hidden]) { display:none; } }
+</style>

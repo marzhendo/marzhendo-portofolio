@@ -16,7 +16,7 @@ const hasLiveDemo = Boolean(project.demo_url);
 ---
 
 <BaseLayout title={`${project.title} — Case Dossier · ${profile.full_name}`} description={project.description} image={project.screenshots[0]} schemaType="SoftwareApplication" entityName={project.title}>
-  <SiteNav codename={profile.codename} statusBadge={profile.status_badge} isSubpage={true} />
+  <SiteNav codename={profile.codename} isSubpage={true} />
 
   <main id="main-content">
     <!-- HEADER // CASE DOSSIER -->

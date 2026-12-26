@@ -16,7 +16,25 @@ const prefix = isSubpage ? '/' : '';
   </div>
 
   <div class="wrap">
-    <div class="footer-grid">
+    {!isSubpage && (
+      <section class="end-dossier" aria-label="Closing">
+        <div class="end-line">
+          <span>05 // {profile.codename}</span>
+          <span>{profile.location}</span>
+        </div>
+        <h2>END OF<br />DOSSIER<span>.</span></h2>
+        <div class="end-contact">
+          {profile.motto_quote ? (
+            <p>&ldquo;{profile.motto_quote}&rdquo;
+              {profile.motto_author && <cite>&mdash; {profile.motto_author}</cite>}
+            </p>
+          ) : <p>{profile.availability_note}</p>}
+          <a href={`mailto:${profile.email}`} class="btn-signal">Get in touch &#8599;</a>
+          <a href={profile.cv_url} target="_blank" rel="noopener" class="btn-dark-outline">Download CV &#8599;</a>
+        </div>
+      </section>
+    )}
+    {isSubpage && <div class="footer-grid">
       <!-- Column 1: Identity -->
       <div class="footer-col-brand">
         <a href="/" class="footer-brand-row" aria-label={`${profile.codename} home`}>
@@ -63,17 +81,18 @@ const prefix = isSubpage ? '/' : '';
           BACK TO TOP &uarr;
         </button>
       </div>
-    </div>
+    </div>}
 
     <!-- Endfield Architectural Wordmark Band -->
-    <div class="footer-statement" aria-hidden="true">
+    {isSubpage && <div class="footer-statement" aria-hidden="true">
       <span class="footer-wordmark">MARZHENDO</span>
       <span class="footer-wordmark-idx tabular">// 01</span>
-    </div>
+    </div>}
 
     <!-- Bottom Utility Bar -->
     <div class="footer-bottom">
-      <span>&copy; 2026 {profile.codename} &middot; MARZHENDO.MY.ID</span>
+      {!isSubpage && <a href="#about" class="end-top">Back to top &uarr;</a>}
+      <span>&copy; {new Date().getFullYear()} {profile.codename.split('//')[0].trim()}</span>
       <span class="footer-clock tabular" id="wib-clock">WIB // --:--:--</span>
     </div>
   </div>

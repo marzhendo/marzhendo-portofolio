@@ -10,12 +10,12 @@ const { projects } = Astro.props;
 const categories = ['ALL', ...Array.from(new Set(projects.map((p) => p.category)))];
 ---
 
-<section id="projects" class="section-band band-dark dot-grid-dark build-deck-section">
+<section id="archive" class="section-band band-dark dot-grid-dark build-deck-section">
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="sec-kicker"><span class="tabular">03 //</span> SELECTED WORKS</p>
-        <h2 class="sec-title">Systems built and shipped.</h2>
+        <p class="sec-kicker"><span class="tabular">03 //</span> MORE WORK</p>
+        <h2 class="sec-title">Project archive.</h2>
       </div>
 
       <div class="deck-hud-controls" hidden={!projects.length}>

@@ -14,43 +14,32 @@ const isCustomPhoto =
 const modes = [
   {
     key: 'civ',
-    idx: '01',
     tabLabel: '01 CIV',
     dossierLabel: 'OP-DOSSIER // 01',
-    subLabel: 'BACKEND · DESKTOP · APPLIED AI',
     src: '/src/marzhendo-cutout.png',
     alt: `${profile.full_name} — Civilian attire`,
   },
   {
     key: 'field',
-    idx: '02',
     tabLabel: '02 FIELD',
     dossierLabel: 'OP-DOSSIER // 02',
-    subLabel: 'RHODES TACTICAL // FIELD KIT',
     src: '/src/marzhendo-field.png',
     alt: `${profile.full_name} — Rhodes Island tactical jacket`,
   },
   {
     key: 'doc',
-    idx: '03',
     tabLabel: '03 DOC',
     dossierLabel: 'OP-DOSSIER // 03',
-    subLabel: 'OPERATOR // CLASSIFIED VISOR',
     src: '/src/marzhendo-doctor.png',
     alt: `${profile.full_name} — Tactical hood and visor mode`,
   },
 ];
 ---
 
-<aside class="hud-frame dossier-card" id="operator-dossier" aria-label="Operator profile dossier">
-  <div class="dossier-header">
-    <span class="dossier-id t-text-soft" id="dossier-id-label">OP-DOSSIER // 01</span>
-    <span class="dossier-code tabular">ID: MGS-2026</span>
-  </div>
-
+<aside class="operator-portrait" id="operator-dossier" aria-label="Operator profile dossier">
+  <div class="signal-bars" aria-hidden="true"></div>
   {isCustomPhoto ? (
-    <div class="dossier-photo-wrap">
-      <span class="dossier-bg-watermark" aria-hidden="true">01</span>
+    <div class="dossier-photo-wrap custom-portrait">
       <img
         src={profile.photo_url}
         alt={`Portrait of ${profile.full_name}`}
@@ -62,7 +51,6 @@ const modes = [
   ) : (
     <>
       <div class="dossier-photo-wrap dossier-stage" id="dossier-stage">
-        <span class="dossier-bg-watermark t-text-soft" id="dossier-watermark" aria-hidden="true">01</span>
         <span class="dossier-scanline" id="dossier-scanline" aria-hidden="true">
           <span class="dossier-scanline-beam"></span>
         </span>
@@ -89,8 +77,6 @@ const modes = [
             aria-selected={i === 0 ? 'true' : 'false'}
             data-dossier-idx={i}
             data-dossier-label={m.dossierLabel}
-            data-sub-label={m.subLabel}
-            data-watermark={m.idx}
           >
             {m.tabLabel}
           </button>
@@ -99,29 +85,7 @@ const modes = [
     </>
   )}
 
-  <div class="dossier-footer">
-    <div>
-      <p class="dossier-meta-name">{profile.full_name}</p>
-      <p class="dossier-meta-sub t-text-soft" id="dossier-sub-label">BACKEND · DESKTOP · APPLIED AI</p>
-    </div>
-    <div class="dossier-calibration" aria-hidden="true">
-      <span class="cal-bar c1"></span>
-      <span class="cal-bar c2"></span>
-      <span class="cal-bar c3"></span>
-    </div>
-  </div>
-
-  {profile.motto_quote && (
-    <blockquote class="dossier-motto">
-      <div class="dossier-motto-head">
-        <span class="dossier-motto-tag">// LOG-MOTTO</span>
-        {profile.motto_author && (
-          <cite class="dossier-motto-author">&mdash; {profile.motto_author}</cite>
-        )}
-      </div>
-      <p class="dossier-motto-text">&ldquo;{profile.motto_quote}&rdquo;</p>
-    </blockquote>
-  )}
+  <span class="portrait-id" id="dossier-id-label">OP-DOSSIER // 01</span>
 </aside>
 
 {!isCustomPhoto && (
@@ -140,8 +104,6 @@ const modes = [
       const tabs = tabBar ? Array.from(tabBar.querySelectorAll<HTMLButtonElement>('.dossier-tab')) : [];
       const layers = stage ? Array.from(stage.querySelectorAll<HTMLImageElement>('.dossier-layer')) : [];
       const idLabel = document.getElementById('dossier-id-label');
-      const subLabel = document.getElementById('dossier-sub-label');
-      const watermarkEl = document.getElementById('dossier-watermark');
 
       if (!dossierCard || !tabBar || tabs.length === 0) return;
 
@@ -233,10 +195,6 @@ const modes = [
 
         const activeTab = tabs[nextIdx];
         softSwap(idLabel, activeTab.dataset.dossierLabel || 'OP-DOSSIER // 01');
-        softSwap(subLabel, activeTab.dataset.subLabel || '');
-        if (watermarkEl) {
-          watermarkEl.textContent = activeTab.dataset.watermark || '01';
-        }
 
         if (prefersReduced) {
           layers.forEach((l, i) => {

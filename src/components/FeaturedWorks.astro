@@ -1,0 +1,88 @@
+---
+import type { Project } from '../lib/types';
+import { previewUrl, assetUrl } from '../lib/cms';
+interface Props { projects: Project[] }
+const { projects } = Astro.props;
+---
+<section class="features band-dark dot-grid-dark" aria-labelledby="work-heading">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="sec-kicker">03 // SELECTED WORKS</p>
+        <h2 class="sec-title" id="work-heading">Featured projects.</h2>
+      </div>
+      <span class="sec-counter">01 &mdash; {String(projects.length).padStart(2,'0')}</span>
+    </div>
+    {projects.map((p, i) => {
+      const images = [...p.screenshots];
+      const dashboard = images.findIndex(src => src.endsWith('/dashboard.png'));
+      if (dashboard > 0) images.unshift(...images.splice(dashboard,1));
+      const link = '/projects/' + p.slug;
+      return (
+        <article class="showcase">
+          <div class="showcase-art">
+            <a href={link} aria-label={'Read ' + p.title + ' case study'} class="showcase-screen" transition:name={'project-cover-' + p.slug}>
+              {images.length ? <img src={assetUrl(images[0])} loading="lazy" decoding="async" alt={p.title + ' interface'} /> : <span>{p.title}</span>}
+            </a>
+            {images.length > 1 && <div class="filmstrip">
+              {images.slice(0,4).map((src, n) => (
+                <button type="button" aria-label={'Preview ' + p.title + ' screen ' + (n+1)} aria-pressed={n===0 ? 'true':'false'} data-screen={assetUrl(src)}>
+                  <img loading="lazy" src={previewUrl(src,'thumb')} alt="" />
+                </button>
+              ))}
+              {images.length > 4 && <a href={link} aria-label="View project details">+{images.length - 4} &nearr;</a>}
+            </div>}
+          </div>
+          <div class="showcase-info">
+            <p class="file-number"><b>0{i+1}</b> {p.category} / {p.year}</p>
+            <h3 transition:name={'project-title-' + p.slug}><a href={link}>{p.title}</a></h3>
+            <p>{p.description}</p>
+            {p.case_study?.role && <p class="work-role"><strong>Role</strong> {p.case_study.role}</p>}
+            <div class="work-tools">{p.stack.join(' / ')}</div>
+            <div class="work-links">
+              <a class="btn-signal" href={link}>Case dossier &rarr;</a>
+              {p.demo_url ? <a class="btn-dark-outline" href={p.demo_url} target="_blank" rel="noopener">Live demo &nearr;</a>
+                : p.repo_url && <a class="btn-dark-outline" href={p.repo_url} target="_blank" rel="noopener">GitHub &nearr;</a>}
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  let cleanup: (() => void) | undefined;
+  document.addEventListener('astro:page-load', () => {
+    cleanup?.();
+    const features = document.querySelector('.features');
+    if (!features) return;
+    const controller = new AbortController();
+    const motion = gsap.matchMedia();
+    features.querySelectorAll<HTMLElement>('.showcase-art').forEach(art => {
+      const screen = art.querySelector<HTMLImageElement>('.showcase-screen img');
+      const buttons = art.querySelectorAll<HTMLButtonElement>('[data-screen]');
+      buttons.forEach(btn => btn.addEventListener('click', () => {
+        if (!screen || !btn.dataset.screen) return;
+        screen.src = btn.dataset.screen;
+        screen.alt = btn.getAttribute('aria-label') || '';
+        buttons.forEach(item => item.setAttribute('aria-pressed', String(item === btn)));
+      }, { signal: controller.signal }));
+    });
+    motion.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.timeline({ defaults: { ease: 'expo.out', duration: 0.85 } })
+        .from('.cover-type', { y: 24, opacity: 0.55 })
+        .from('.operator-portrait', { y: 18, opacity: 0.65 }, '<0.09');
+      features.querySelectorAll('.showcase').forEach(article => {
+        gsap.from(article.querySelectorAll('.showcase-art, .showcase-info'), {
+          y: 24, opacity: 0.7, ease: 'power3.out', stagger: 0.08, duration: 0.65,
+          scrollTrigger: { trigger: article, start: 'top 92%', once: true },
+        });
+      });
+    });
+    cleanup = () => { controller.abort(); motion.revert(); };
+  });
+  document.addEventListener('astro:before-swap', () => cleanup?.());
+</script>
