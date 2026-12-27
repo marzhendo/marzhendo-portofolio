@@ -43,3 +43,11 @@ Perintah ini menjalankan tes dengan Supabase tiruan dan PostgreSQL sementara, pe
 Di Cloudflare, sediakan kedua variabel PUBLIC_SUPABASE pada tahap build. Jalankan pnpm build dan gunakan konfigurasi Worker hasil build di dist/server/wrangler.json. Pastikan domain di astro.config.mjs dan public/robots.txt sesuai deployment.
 
 Sebelum rilis, uji login pemilik di staging, pembuatan dan penghapusan entri percobaan, upload gambar, logout, dan penolakan akun biasa. Verifikasi halaman /, /projects/vaultkey, /sitemap.xml, /robots.txt dan respons 404 untuk slug yang tidak dikenal.
+
+## Sertifikat
+
+Sesudah schema.sql (instalasi baru) atau upgrade_v5_owner.sql (database lama), jalankan supabase/upgrade_v6_certifications.sql sekali di SQL Editor Supabase. Migrasi dapat dijalankan ulang. Tidak perlu menambahkan kunci API atau membuat bucket baru.
+
+Buka /admin#certifications setelah login. Isi nama, penerbit, kategori, tanggal terbit dan file. Tanggal kedaluwarsa, ID dan tautan HTTPS untuk verifikasi bersifat opsional. Simpan untuk langsung menerbitkan. Urutan terkecil tampil lebih dulu, disusul tanggal terbit terbaru. Arsip dan pintasan Operator Index muncul otomatis saat ada data.
+
+Dokumen JPG, PNG, WebP atau PDF hingga 5 MB tersimpan di portfolio-media/certificates dan bisa diakses publik. Sensor data pribadi sebelum mengunggah. Mengganti atau menghapus dokumen juga menghapus file lama dari Storage. Jika muncul peringatan pembersihan, periksa path yang disebutkan di Supabase Storage. Salinan yang sudah diunduh atau tersimpan di cache dapat tetap tersedia.

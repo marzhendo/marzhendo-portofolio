@@ -1,0 +1,139 @@
+---
+import type { Certification } from '../lib/certifications';
+interface Props { certificates: Certification[] | null }
+const { certificates } = Astro.props;
+---
+<section class="admin-panel" data-panel="certifications">
+  {!certificates ? (
+    <div class="admin-card">
+      <h2 class="admin-card-title">Credential archive unavailable</h2>
+      <p>Check your Supabase connection and run <code>supabase/upgrade_v6_certifications.sql</code> in the SQL Editor if the table is missing. Then refresh this page.</p>
+    </div>
+  ) : (
+    <div class="admin-grid-2">
+      <div class="admin-card">
+        <form id="cert-form">
+          <div class="admin-card-title">
+            <span id="cert-heading">ADD CERTIFICATE</span>
+            <button type="reset" class="btn-sm">CLEAR</button>
+          </div>
+          <input type="hidden" name="id" />
+          <div class="form-grid">
+            <label class="form-field full"><span class="form-label">Certificate title *</span>
+              <input class="form-input" name="title" maxlength="160" required /></label>
+            <label class="form-field"><span class="form-label">Issuer *</span>
+              <input class="form-input" name="issuer" maxlength="160" required /></label>
+            <label class="form-field"><span class="form-label">Category *</span>
+              <input class="form-input" name="category" list="cert-categories" maxlength="60" required />
+              <datalist id="cert-categories">
+                {['Professional','Course','Competition','Internship','Organization','Workshop'].map(name => <option value={name} />)}
+              </datalist>
+            </label>
+            <label class="form-field"><span class="form-label">Issue date *</span>
+              <input class="form-input" name="issued_on" type="date" required /></label>
+            <label class="form-field"><span class="form-label">Expiry date</span>
+              <input class="form-input" name="expires_on" type="date" /></label>
+            <label class="form-field"><span class="form-label">Credential ID</span>
+              <input class="form-input" name="credential_id" maxlength="160" /></label>
+            <label class="form-field"><span class="form-label">Sort order (lowest first)</span>
+              <input class="form-input" type="number" name="sort_order" value="0" required /></label>
+            <label class="form-field full"><span class="form-label">Verification URL</span>
+              <input class="form-input" name="verify_url" type="url" placeholder="https://" pattern="https://.+" /></label>
+            <label class="form-field full"><span class="form-label">Document / JPG, PNG, WebP or PDF / 5 MB max</span>
+              <input class="form-input" type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" required /></label>
+            <p class="cms-item-meta form-field full">Saving publishes the document and details publicly. Remove sensitive information first. Leave the file blank when editing to keep the existing document.</p>
+          </div>
+          <div class="form-actions"><button class="btn-signal" type="submit">Save certificate</button></div>
+        </form>
+        <p id="cert-feedback" role="status"></p>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-title">CERTIFICATES ({certificates.length})</div>
+        {!certificates.length && <p>Save your first certificate to show the archive on your homepage.</p>}
+        <div class="cms-list">
+          {certificates.map(c => (
+            <div class="cms-item">
+              <div>
+                <a class="cms-item-title" href={c.url} target="_blank" rel="noopener">{c.title} &nearr;</a>
+                <p class="cms-item-meta">{c.issuer} / {c.issued_on} / #{c.sort_order}</p>
+              </div>
+              <div class="cms-item-actions">
+                <button class="btn-sm" data-cert-edit={JSON.stringify(c)}>EDIT</button>
+                <button class="btn-sm danger" data-cert-delete={c.id} data-title={c.title}>DEL</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+</section>
+<style>
+  .admin-card,.form-field,.cms-item > div { min-width:0; overflow-wrap:anywhere; }
+  .cms-item { flex-wrap:wrap; }
+  .cms-item-title { color:var(--dark-ink); }
+  #cert-feedback { margin-top:12px; color:var(--signal); }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#cert-form');
+  if (form) {
+    const file = form.querySelector<HTMLInputElement>('[name=file]')!;
+    const id = form.querySelector<HTMLInputElement>('[name=id]')!;
+    const heading = document.getElementById('cert-heading')!;
+    const feedback = document.getElementById('cert-feedback')!;
+    form.addEventListener('reset', () => {
+      id.value = '';
+      file.required = true;
+      heading.textContent = 'ADD CERTIFICATE';
+      feedback.textContent = '';
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-cert-edit]').forEach(button => {
+      button.onclick = () => {
+        form.reset();
+        const entry = JSON.parse(button.dataset.certEdit!);
+        form.querySelectorAll<HTMLInputElement>('input:not([type=file])').forEach(input => {
+          input.value = entry[input.name] ?? '';
+        });
+        file.required = false;
+        heading.textContent = 'EDIT CERTIFICATE';
+        form.querySelector<HTMLInputElement>('[name=title]')?.focus();
+      };
+    });
+    const submit = async (method: 'POST' | 'DELETE', body: FormData) => {
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-panel=certifications] button');
+      buttons.forEach(button => button.disabled = true);
+      feedback.textContent = method === 'POST' ? 'Saving...' : 'Deleting...';
+      try {
+        const response = await fetch('/api/cms/certifications', { method, body });
+        const result = await response.json();
+        if (!response.ok) {
+          feedback.textContent = result.error || 'Request failed.';
+          feedback.scrollIntoView({ block: 'nearest' });
+          return;
+        }
+        if (result.warning) alert(result.warning);
+        location.reload();
+      } catch {
+        feedback.textContent = 'Connection interrupted. Check the list before retrying.';
+      } finally {
+        buttons.forEach(button => button.disabled = false);
+      }
+    };
+    form.onsubmit = event => {
+      event.preventDefault();
+      if ((file.files?.[0]?.size || 0) > 5242880) {
+        feedback.textContent = 'Maximum file size is 5 MB.';
+        return;
+      }
+      void submit('POST', new FormData(form));
+    };
+    document.querySelectorAll<HTMLButtonElement>('[data-cert-delete]').forEach(button => {
+      button.onclick = () => {
+        if (!confirm('Delete the certificate and public file for ' + button.dataset.title + '?')) return;
+        const data = new FormData();
+        data.set('id', button.dataset.certDelete!);
+        void submit('DELETE', data);
+      };
+    });
+  }
+</script>

@@ -26,16 +26,22 @@ test('schema and upgrade enforce owner-only writes on CMS and storage', async ()
     const migration = await readFile('supabase/upgrade_v5_owner.sql', 'utf8');
     await db.exec(migration);
     await db.exec(migration);
+    const archive = await readFile('supabase/upgrade_v6_certifications.sql', 'utf8');
+    await db.exec(archive);
+    await db.exec(archive);
+    const insertCertificate = "insert into certifications (title, issuer, category, issued_on, file_path) values ('Test','Test','Course','2026-01-02','certificates/00000000-0000-0000-0000-000000000003.pdf')";
     await db.exec(`
       insert into auth.users values ('00000000-0000-0000-0000-000000000001');
       insert into portfolio_admins select id from auth.users;
       set role anon;
     `);
     assert.ok((await db.query('select * from projects')).rows.length);
+    await assert.rejects(db.query(insertCertificate), /permission denied/);
     await assert.rejects(db.query('delete from projects'), /permission denied/);
     await db.exec("set role authenticated; set test.uid = '00000000-0000-0000-0000-000000000002'");
     await assert.rejects(db.query('insert into portfolio_admins values (auth.uid())'), /permission denied/);
     assert.equal((await db.query('select * from portfolio_admins')).rows.length, 0);
+    await assert.rejects(db.query(insertCertificate), /row-level/);
     for (const table of ['profile', 'skills', 'projects', 'organizations']) {
       const result = await db.query('delete from ' + table + ' returning id');
       assert.equal(result.rows.length, 0);
@@ -44,6 +50,12 @@ test('schema and upgrade enforce owner-only writes on CMS and storage', async ()
     await assert.rejects(db.query("insert into storage.objects values ('portfolio-media')"), /row-level/);
     await db.exec("set test.uid = '00000000-0000-0000-0000-000000000001'");
     assert.equal((await db.query('select * from portfolio_admins')).rows.length, 1);
+    await db.exec(insertCertificate);
+    await db.exec("update certifications set title = 'Updated'");
+    await db.exec('set role anon');
+    assert.deepEqual((await db.query('select title from certifications')).rows, [{ title: 'Updated' }]);
+    await db.exec('set role authenticated');
+    assert.equal((await db.query('delete from certifications returning id')).rows.length, 1);
     await db.exec("insert into projects (slug,title) values ('test','Test')");
     await db.exec("insert into storage.objects values ('portfolio-media')");
     await assert.rejects(db.query("insert into storage.objects values ('other')"), /row-level/);

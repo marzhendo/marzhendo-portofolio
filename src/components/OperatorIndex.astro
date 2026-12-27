@@ -1,15 +1,19 @@
 ---
 import type { PortfolioData } from '../lib/types';
 import { previewUrl } from '../lib/cms';
-interface Props { data: PortfolioData }
+import type { Certification } from '../lib/certifications';
+interface Props { data: PortfolioData; certificates: Certification[] }
+const { certificates } = Astro.props;
 const { organizations, projects, skills, profile } = Astro.props.data;
 const cover = projects.find(p => p.screenshots.length)?.screenshots[0];
 const entries = [
   { id: 'service-record', title: 'Service record', summary: organizations.length + ' entries', detail: profile.education.university },
   { id: 'projects', title: 'Selected works', summary: projects.length + ' projects', detail: projects[0]?.title },
   { id: 'stack', title: 'Technical matrix', summary: skills.length + ' skills', detail: 'Tools & technologies' },
+  ...(certificates.length ? [{ id: 'credentials', title: 'Credential archive', summary: certificates.length + ' certificates', detail: certificates[0].title }] : []),
   { id: 'contact', title: 'Contact', summary: 'Get in touch', detail: profile.email },
 ];
+const labels = certificates.length ? ['02','03','04','04B','05'] : ['02','03','04','05'];
 ---
 <nav class="operator-index" aria-labelledby="index-title">
   <div class="wrap index-layout">
@@ -21,8 +25,9 @@ const entries = [
             {i === 0 && <img class="portrait" src="/src/marzhendo-field.png" loading="lazy" alt="" />}
             {i === 1 && cover && <img class="screen" src={previewUrl(cover, 'card')} loading="lazy" alt="" />}
             {i === 2 && <div class="tools">{skills.slice(0,8).map(s => <span>{s.name}</span>)}</div>}
-            {i === 3 && <svg width="108" height="80" viewBox="0 0 108 80" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h102v66H3z M3 7l51 38 51-38M3 73l37-38M105 73L68 35"/></svg>}
-            <span class="serial">0{i+2}</span>
+            {entry.id === 'credentials' && <svg width="108" height="80" viewBox="0 0 108 80" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h102v66H3z M19 20h70M19 32h54M19 44h32"/><circle cx="82" cy="51" r="12"/></svg>}
+            {entry.id === 'contact' && <svg width="108" height="80" viewBox="0 0 108 80" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h102v66H3z M3 7l51 38 51-38M3 73l37-38M105 73L68 35"/></svg>}
+            <span class="serial">{labels[i]}</span>
             <p>{entry.detail}</p>
           </div>
         ))}
@@ -31,7 +36,7 @@ const entries = [
     <div class="directory">
       {entries.map((entry,i) => (
         <a href={'#' + entry.id}>
-          <span>0{i+2}</span>
+          <span>{labels[i]}</span>
           <strong>{entry.title}</strong>
           <small>{entry.summary}</small>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l16 16M5 20h15V5"/></svg>
@@ -60,6 +65,7 @@ const entries = [
   .index-layout:has(a:nth-child(1):is(:hover,:focus-visible)) .sheet:nth-child(1),
   .index-layout:has(a:nth-child(2):is(:hover,:focus-visible)) .sheet:nth-child(2),
   .index-layout:has(a:nth-child(3):is(:hover,:focus-visible)) .sheet:nth-child(3),
+  .index-layout:has(a:nth-child(5):is(:hover,:focus-visible)) .sheet:nth-child(5),
   .index-layout:has(a:nth-child(4):is(:hover,:focus-visible)) .sheet:nth-child(4) { opacity:1; transform:none; }
   .directory { border-top:1px solid var(--dark-line-strong); }
   .directory a { display:grid; grid-template-columns:auto 1fr auto auto; align-items:center; gap:clamp(12px,2vw,28px); padding:20px 12px; border-bottom:1px solid var(--dark-line-strong); color:inherit; text-decoration:none; font:500 13px var(--mono); transition:color .16s,background-color .16s; }

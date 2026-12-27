@@ -1,4 +1,6 @@
 ---
+import CertificationManager from '../../components/CertificationManager.astro';
+import { getCertifications } from '../../lib/certifications';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/admin.css';
 import { getAdminSession } from '../../lib/supabase';
@@ -9,7 +11,7 @@ if (!session) {
   return Astro.redirect('/admin/login');
 }
 
-const data = await getPortfolioData();
+const [data, certificates] = await Promise.all([getPortfolioData(), getCertifications()]);
 if (data.source !== 'supabase') {
   return new Response('CMS unavailable. Check database connectivity and profile initialization before editing.', { status: 503 });
 }
@@ -46,6 +48,9 @@ const { profile, projects, organizations, skills } = data;
         </button>
         <button type="button" class="admin-tab" data-tab="profile" role="tab" aria-selected="false">
           04 // PROFILE &amp; CONTACT
+        </button>
+        <button type="button" class="admin-tab" data-tab="certifications" role="tab" aria-selected="false">
+          05 // CERTIFICATIONS {certificates && '(' + certificates.length + ')'}
         </button>
       </div>
 
@@ -477,6 +482,7 @@ const { profile, projects, organizations, skills } = data;
           </form>
         </div>
       </section>
+      <CertificationManager certificates={certificates} />
     </main>
   </div>
 
@@ -502,6 +508,7 @@ const { profile, projects, organizations, skills } = data;
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       const target = tab.dataset.tab;
+      history.replaceState(null, '', target === 'certifications' ? '#certifications' : location.pathname);
       tabs.forEach((t) => {
         const active = t === tab;
         t.classList.toggle('is-active', active);
@@ -510,6 +517,10 @@ const { profile, projects, organizations, skills } = data;
       panels.forEach((p) => p.classList.toggle('is-active', p.dataset.panel === target));
     });
   });
+
+  if (location.hash === '#certifications') {
+    document.querySelector<HTMLButtonElement>('[data-tab="certifications"]')?.click();
+  }
 
   // Logout
   document.getElementById('logout-btn')?.addEventListener('click', async () => {

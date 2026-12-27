@@ -1,4 +1,6 @@
 ---
+import CredentialArchive from '../components/CredentialArchive.astro';
+import { getCertifications } from '../lib/certifications';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -12,7 +14,7 @@ import '../styles/portfolio.css';
 import BuildDeck from '../components/BuildDeck.astro';
 import { getPortfolioData, partitionSkillGroups } from '../lib/cms';
 
-const data = await getPortfolioData();
+const [data, certificates] = await Promise.all([getPortfolioData(), getCertifications()]);
 const { profile, projects, organizations, skills } = data;
 const { envGroups, specGroups } = partitionSkillGroups(skills);
 
@@ -58,7 +60,7 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
       </div>
     </section>
 
-    <OperatorIndex data={data} />
+    <OperatorIndex data={data} certificates={certificates ?? []} />
 
     <!-- 02 // SERVICE RECORD (ACADEMIC HEADER + CHRONOLOGY RAIL) -->
     <ServiceRecord education={profile.education} organizations={organizations} />
@@ -125,6 +127,8 @@ const whatsappDisplay = profile.whatsapp_number.startsWith('62')
         </div>
       </div>
     </section>
+
+    {certificates && certificates.length > 0 && <CredentialArchive certificates={certificates} />}
 
     <!-- 05 // CONTACT -->
     <section id="contact" class="section-band">

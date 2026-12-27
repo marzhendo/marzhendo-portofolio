@@ -1,3 +1,4 @@
+import { certificationFields } from '../src/lib/certifications';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createClient } from '@supabase/supabase-js';
@@ -68,4 +69,17 @@ test('reject unsafe links and mismatched media', () => {
 test('preview paths only for known local screenshots', () => {
   assert.ok(previewUrl(seedProjects[0].screenshots[0], 'thumb').startsWith('/previews/thumb/'));
   assert.equal(previewUrl('https://example.org/image.png', 'card'), 'https://example.org/image.png');
+});
+
+test('certificates validate dates, verification URLs and sort order', () => {
+  const form = new FormData();
+  for (const [key, value] of Object.entries({ title: 'Course', issuer: 'School', category: 'Training', issued_on: '2026-01-01' })) form.set(key, value);
+  assert.equal(certificationFields(form)?.expires_on, null);
+  for (const [key, value] of Object.entries({ expires_on: '2025-01-01', verify_url: 'javascript:alert(1)', sort_order: '3.2' })) {
+    form.set(key, value);
+    assert.equal(certificationFields(form), null);
+    form.delete(key);
+  }
+  form.set('issued_on', '2026-02-29');
+  assert.equal(certificationFields(form), null);
 });
