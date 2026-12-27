@@ -26,8 +26,9 @@ const { certificates } = Astro.props;
             <label class="form-field"><span class="form-label">Category *</span>
               <input class="form-input" name="category" list="cert-categories" maxlength="60" required />
               <datalist id="cert-categories">
-                {['Professional','Course','Competition','Internship','Organization','Workshop'].map(name => <option value={name} />)}
+                {['Professional','Course','Competition','Internship','Organization','Committee','Participation','Campus','Workshop'].map(name => <option value={name} />)}
               </datalist>
+              <small>Campus includes Organization, Committee, Participation, Competition and Campus. Other categories appear in Professional.</small>
             </label>
             <label class="form-field"><span class="form-label">Issue date *</span>
               <input class="form-input" name="issued_on" type="date" required /></label>
